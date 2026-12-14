@@ -10,7 +10,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Logins and settings come from `.env.local` (never committed;
+Open http://localhost:3000. The project is TypeScript; `npx tsc --noEmit` checks the types.
+Logins and settings come from `.env.local` (never committed;
 see `.env.example` for the names).
 
 Without `BLOB_READ_WRITE_TOKEN`, texts and photos are saved in the `.data/` folder.
@@ -32,25 +33,27 @@ unlock. It does nothing in production.
 
 | What | Where |
 | --- | --- |
-| All on-screen text (3 languages) | `i18n/translations/{tr,en,sk}.js` |
-| Year, time zone, number of days | `lib/config.js` |
-| Logins | `lib/users.js`, with passwords in environment variables |
-| Gift part types (text, photo, song) | `lib/blocks.js` and `components/blocks/` |
-| Calendar page | `components/Calendar.jsx`, `GiftTile.jsx`, `Countdown.jsx` |
-| Gift popup | `components/GiftDialog.jsx` |
-| Admin view | `components/AdminPanel.jsx` |
+| All on-screen text (3 languages) | `i18n/translations/{tr,en,sk}.ts` |
+| Year, time zone, number of days | `lib/config.ts` |
+| Logins | `lib/users.ts`, with passwords in environment variables |
+| Gift part types (text, photo, song) | `lib/blocks.ts` and `components/blocks/` |
+| Calendar page | `components/Calendar.tsx`, `GiftTile.tsx`, `Countdown.tsx` |
+| Gift popup | `components/GiftDialog.tsx` |
+| Admin view | `components/AdminPanel.tsx` |
 | Look and animations | `app/globals.css` |
-| Storage (Vercel Blob or the local folder) | `lib/storage.js` |
+| Storage (Vercel Blob or the local folder) | `lib/storage.ts` |
 
 ## Adding a new kind of gift part
 
-1. Add an entry to `BLOCK_SCHEMAS` in `lib/blocks.js` that says how to create and clean its data.
-2. Create `components/blocks/<Name>Block.jsx` exporting a `View` (what she sees) and an
+1. Add its type to the `Block` union and an entry to `BLOCK_SCHEMAS` in `lib/blocks.ts`
+   that says how to create and clean its data.
+2. Create `components/blocks/<Name>Block.tsx` exporting a `View` (what she sees) and an
    `Editor` (what you see in admin).
-3. Register it in `components/blocks/index.js` with an icon.
+3. Register it in `components/blocks/index.tsx` with an icon.
 4. Add its name under `blocks.<type>` in each translation file.
 
-The admin **Add** buttons, saving, the preview and the gift popup pick it up automatically.
+The admin **Add** buttons, saving, the preview and the gift popup pick it up automatically,
+and `npx tsc --noEmit` points at anything you missed.
 
 ## Security notes
 
