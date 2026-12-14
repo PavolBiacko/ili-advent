@@ -238,6 +238,27 @@ a {
   font-size: 16px; /* stops iPhone from zooming into the field */
 }
 .field:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232, 184, 74, 0.2); }
+/* Saved logins: browsers paint autofilled fields white/blue. A big inset
+   shadow covers that with our own colours; the gold edge still shows the
+   field was filled in for you. Two separate rules on purpose: a browser
+   that doesn't know one of the selectors would skip a combined rule. */
+.field:-webkit-autofill,
+.field:-webkit-autofill:hover,
+.field:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--gold-light);
+  caret-color: var(--gold-light);
+  border-color: rgba(232, 184, 74, 0.6);
+  box-shadow: inset 0 0 0 1000px #3a0f22, 0 0 0 3px rgba(232, 184, 74, 0.15);
+  /* stops Chrome flashing its own colour before ours applies */
+  transition: background-color 9999s ease-out 0s;
+}
+.field:autofill {
+  -webkit-text-fill-color: var(--gold-light);
+  caret-color: var(--gold-light);
+  border-color: rgba(232, 184, 74, 0.6);
+  box-shadow: inset 0 0 0 1000px #3a0f22, 0 0 0 3px rgba(232, 184, 74, 0.15);
+  background-color: #3a0f22; /* Firefox */
+}
 .field::placeholder { color: rgba(255, 236, 242, 0.4); }
 .field-area { resize: vertical; min-height: 130px; line-height: 1.5; }
 
