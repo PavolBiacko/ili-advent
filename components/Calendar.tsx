@@ -11,6 +11,7 @@ import DevTimePanel from "./DevTimePanel";
 import GiftDialog, { type GiftStatus } from "./GiftDialog";
 import GiftTile from "./GiftTile";
 import LanguageSwitcher from "./LanguageSwitcher";
+import TopbarMenu from "./TopbarMenu";
 import { useClock } from "./useClock";
 
 const DAYS = Array.from({ length: DAY_COUNT }, (_, i) => i + 1);
@@ -134,7 +135,7 @@ export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, d
     <main className="calendar-page">
       <header className="topbar">
         <LanguageSwitcher />
-        <div className="topbar-actions">
+        <TopbarMenu>
           {isAdmin && (
             <Link className="btn btn-small btn-ghost" href="/admin">
               ✎ {t("calendar.admin")}
@@ -143,7 +144,7 @@ export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, d
           <button type="button" className="btn btn-small btn-ghost" onClick={logout}>
             {t("calendar.logout")}
           </button>
-        </div>
+        </TopbarMenu>
       </header>
 
       <h1 className="script-title page-title">{t("title")}</h1>

@@ -26,6 +26,7 @@ const tr: Strings = {
     allOpenTitle: "Mutlu Noeller, aşkım",
     allOpenSub: "Bütün hediyeler açıldı. Seni seviyorum ❤️",
     logout: "Çıkış yap",
+    menu: "Menü",
     admin: "Yönetici",
     gridLabel: "Advent takvimi günleri",
     dayAria: "{n}. gün",

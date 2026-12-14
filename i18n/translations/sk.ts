@@ -26,6 +26,7 @@ const sk: Strings = {
     allOpenTitle: "Veselé Vianoce, láska moja",
     allOpenSub: "Všetky darčeky sú otvorené. Ľúbim ťa ❤️",
     logout: "Odhlásiť sa",
+    menu: "Menu",
     admin: "Admin",
     gridLabel: "Dni adventného kalendára",
     dayAria: "Deň {n}",

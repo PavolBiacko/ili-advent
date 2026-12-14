@@ -31,6 +31,7 @@ const en = {
     allOpenTitle: "Merry Christmas, my love",
     allOpenSub: "Every gift is open now. I love you ❤️",
     logout: "Log out",
+    menu: "Menu",
     admin: "Admin",
     gridLabel: "Advent calendar days",
     dayAria: "Day {n}",
