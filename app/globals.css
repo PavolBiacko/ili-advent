@@ -171,8 +171,12 @@ a {
 .script-title {
   font-family: var(--font-script), cursive;
   font-weight: 400;
-  margin: 0;
   line-height: 1.1;
+  /* The gradient only paints inside the box, but script letters (accents,
+     loops, tails) reach outside it. Padding gives them room; the negative
+     margin cancels it so the layout stays the same. */
+  padding: 0.3em 0.35em;
+  margin: -0.3em -0.35em;
   background: linear-gradient(180deg, var(--gold-light), var(--gold) 60%, #d49a2a);
   -webkit-background-clip: text;
   background-clip: text;
@@ -414,7 +418,7 @@ a {
 .page-title {
   text-align: center;
   font-size: clamp(2.6rem, 10vw, 5rem);
-  margin: 22px 0 6px;
+  margin: calc(22px - 0.3em) -0.35em calc(6px - 0.3em);
 }
 
 /* countdown */
