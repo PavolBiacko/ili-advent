@@ -1319,6 +1319,9 @@ a {
   padding: 0;
   background: transparent;
   width: min(420px, calc(100% - 24px));
+  /* The pop-in animation briefly grows the card past the dialog's edge;
+     without this the browser flashes a scrollbar for it. */
+  overflow: visible;
   color: var(--text);
 }
 .confirm-dialog::backdrop {
