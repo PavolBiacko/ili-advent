@@ -217,6 +217,13 @@ a {
   box-shadow: 0 6px 22px rgba(232, 184, 74, 0.35);
 }
 .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #fff8d8, #f0c65c 55%, #dc9d33); }
+.btn-danger {
+  border: none;
+  color: #fff;
+  background: linear-gradient(135deg, #e0475a, #b3122a);
+  box-shadow: 0 6px 22px rgba(193, 18, 31, 0.35);
+}
+.btn-danger:hover:not(:disabled) { background: linear-gradient(135deg, #ef5d6f, #c41a33); }
 
 .field-label {
   display: grid;
@@ -1255,6 +1262,37 @@ a {
 .save-status { font-size: 0.88rem; color: var(--muted); }
 .save-saved { color: #9be7b8; }
 .save-error { color: #ffb3c1; }
+
+/* ---------- confirm popup ---------- */
+.confirm-dialog {
+  border: none;
+  padding: 0;
+  background: transparent;
+  width: min(420px, calc(100% - 24px));
+  color: var(--text);
+}
+.confirm-dialog::backdrop {
+  background: rgba(5, 2, 10, 0.7);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.25s ease both;
+}
+.confirm-card {
+  padding: 22px 22px 18px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #3a0f22, #1c0712);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 0 0 1px rgba(232, 184, 74, 0.35), var(--shadow);
+  animation: confirm-pop 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes confirm-pop { from { opacity: 0; transform: scale(0.85); } }
+.confirm-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif), serif;
+  font-size: 1.25rem;
+  color: var(--gold-light);
+}
+.confirm-card p { margin: 0 0 18px; line-height: 1.5; color: var(--text); }
+.confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
 /* ---------- dev time panel ---------- */
 .dev-panel {

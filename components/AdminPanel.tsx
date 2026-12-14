@@ -6,6 +6,7 @@ import { DAY_COUNT } from "@/lib/config";
 import { isUnlocked, unlockedCount, unlockTime } from "@/lib/time";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { BLOCK_COMPONENTS, BlockEditor } from "./blocks";
+import ConfirmDialog, { type ConfirmRequest } from "./ConfirmDialog";
 import GiftDialog from "./GiftDialog";
 import LanguageSwitcher from "./LanguageSwitcher";
 
@@ -25,6 +26,8 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
   const [opened, setOpened] = useState<number[]>([]);
   const [closing, setClosing] = useState(false);
   const [closeError, setCloseError] = useState(false);
+  // The "are you sure?" popup, when one is showing.
+  const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/days", { cache: "no-store" })
@@ -54,7 +57,21 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
 
   const selectDay = (day: number) => {
     if (day === selected || !saved) return;
-    if (dirty && !window.confirm(t("admin.leaveConfirm"))) return;
+    if (dirty) {
+      setConfirm({
+        title: t("admin.leaveTitle"),
+        message: t("admin.leaveConfirm"),
+        confirmLabel: t("admin.leave"),
+        danger: true,
+        onConfirm: () => goToDay(day),
+      });
+      return;
+    }
+    goToDay(day);
+  };
+
+  const goToDay = (day: number) => {
+    if (!saved) return;
     setSelected(day);
     setCloseError(false);
     setDraft(structuredClone(saved[day] || { blocks: [] }));
@@ -77,6 +94,16 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
 
   const removeBlock = (index: number) => {
     editDraft((d) => ({ ...d, blocks: d.blocks.filter((_, i) => i !== index) }));
+  };
+
+  const askRemoveBlock = (index: number, type: BlockType) => {
+    setConfirm({
+      title: t("admin.removeTitle"),
+      message: t("admin.removeConfirm", { part: t("blocks." + type) }),
+      confirmLabel: t("admin.remove"),
+      danger: true,
+      onConfirm: () => removeBlock(index),
+    });
   };
 
   const moveBlock = (index: number, dir: number) => {
@@ -120,6 +147,17 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
     } catch {
       setSaveState("error");
     }
+  };
+
+  const askSave = () => {
+    setConfirm({
+      title: t("admin.saveTitle"),
+      message: isUnlocked(selected, serverNow)
+        ? t("admin.saveConfirmOpen", { n: selected })
+        : t("admin.saveConfirm", { n: selected }),
+      confirmLabel: t("admin.save"),
+      onConfirm: save,
+    });
   };
 
   return (
@@ -227,7 +265,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
                     <button
                       type="button"
                       className="icon-btn icon-btn-danger"
-                      onClick={() => removeBlock(index)}
+                      onClick={() => askRemoveBlock(index, block.type)}
                       aria-label={t("admin.remove")}
                     >
                       🗑
@@ -263,7 +301,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={save}
+              onClick={askSave}
               disabled={saveState === "saving" || !dirty}
             >
               {t("admin.save")}
@@ -274,6 +312,16 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
 
       {preview && draft && (
         <GiftDialog day={selected} status="ready" data={draft} onClose={() => setPreview(false)} />
+      )}
+      {confirm && (
+        <ConfirmDialog
+          {...confirm}
+          onConfirm={() => {
+            setConfirm(null);
+            confirm.onConfirm();
+          }}
+          onCancel={() => setConfirm(null)}
+        />
       )}
     </main>
   );
