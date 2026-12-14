@@ -1272,8 +1272,17 @@ a {
   .photo-editor-thumb { width: 100%; height: auto; max-height: 260px; }
 }
 
-.song-search { display: flex; gap: 8px; }
-.song-search .field { flex: 1; min-width: 0; }
+.song-search { position: relative; display: flex; align-items: center; }
+.song-search .field { flex: 1; min-width: 0; padding-left: 40px; }
+.song-search-icon { position: absolute; left: 14px; pointer-events: none; opacity: 0.8; }
+.song-search-busy {
+  position: absolute;
+  right: 40px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  pointer-events: none;
+  animation: fade-in 0.2s ease both;
+}
 .song-results { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; max-height: 360px; overflow-y: auto; }
 .song-results li {
   display: flex;

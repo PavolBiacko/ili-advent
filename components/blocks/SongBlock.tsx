@@ -5,6 +5,9 @@ import type { SongTrack } from "@/lib/blocks";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { EditorProps, ViewProps } from "./index";
 
+/** Wait this long after the last keystroke before searching. */
+const SEARCH_DELAY_MS = 400;
+
 /** One search result from /api/admin/deezer. */
 interface SearchResult extends SongTrack {
   hasPreview: boolean;
@@ -103,22 +106,40 @@ export function SongEditor({ block, onChange }: EditorProps<"song">) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[] | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   const [searching, setSearching] = useState(!block.track);
 
-  const search = async (e?: { preventDefault: () => void }) => {
-    e?.preventDefault();
-    if (!query.trim()) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/admin/deezer?q=" + encodeURIComponent(query));
-      if (!res.ok) throw new Error();
-      setResults(await res.json());
-    } catch {
-      setError(t("admin.searchError"));
-    } finally {
+  // Searches on its own a moment after you stop typing. A newer search
+  // cancels the one still on its way, so results never arrive out of order.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setBusy(true);
+      setError(false);
+      try {
+        const res = await fetch("/api/admin/deezer?q=" + encodeURIComponent(q), { signal: controller.signal });
+        if (!res.ok) throw new Error();
+        setResults(await res.json());
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      } finally {
+        if (!controller.signal.aborted) setBusy(false);
+      }
+    }, SEARCH_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  const onQueryChange = (value: string) => {
+    setQuery(value);
+    if (value.trim().length < 2) {
+      setResults(null);
       setBusy(false);
+      setError(false);
     }
   };
 
@@ -137,20 +158,21 @@ export function SongEditor({ block, onChange }: EditorProps<"song">) {
     <div className="song-editor">
       {/* A div, not a form: this sits inside the day editor. */}
       <div className="song-search">
+        <span className="song-search-icon" aria-hidden="true">
+          🔍
+        </span>
         <input
           className="field"
           type="search"
           value={query}
           placeholder={t("admin.searchPlaceholder")}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && search(e)}
+          aria-label={t("admin.search")}
+          onChange={(e) => onQueryChange(e.target.value)}
         />
-        <button type="button" className="btn btn-small" onClick={search} disabled={busy}>
-          {busy ? t("admin.searching") : "🔍 " + t("admin.search")}
-        </button>
+        {busy && <span className="song-search-busy">{t("admin.searching")}</span>}
       </div>
-      {error && <p className="form-error">{error}</p>}
-      {results && results.length === 0 && <p className="hint">{t("admin.noResults")}</p>}
+      {error && <p className="form-error">{t("admin.searchError")}</p>}
+      {!busy && results && results.length === 0 && <p className="hint">{t("admin.noResults")}</p>}
       {results && results.length > 0 && (
         <ul className="song-results">
           {results.map((r) => (
