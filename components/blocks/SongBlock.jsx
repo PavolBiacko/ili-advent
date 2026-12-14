@@ -1,0 +1,186 @@
+"use client";
+// A record player frame that plays Deezer's free 30-second preview.
+import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/i18n/LanguageContext.jsx";
+
+export function SongView({ block }) {
+  const { t } = useLanguage();
+  const track = block.track;
+  const audioRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [error, setError] = useState("");
+
+  // Stop the music when the gift closes.
+  useEffect(() => () => audioRef.current?.pause(), []);
+
+  const toggle = async () => {
+    setError("");
+    if (playing) {
+      audioRef.current?.pause();
+      return;
+    }
+    try {
+      if (!audioRef.current) {
+        setLoading(true);
+        // Preview links expire, so ask for a fresh one each time.
+        const res = await fetch("/api/song/" + track.id);
+        if (!res.ok) throw new Error();
+        const { preview } = await res.json();
+        const audio = new Audio(preview);
+        audio.addEventListener("play", () => setPlaying(true));
+        audio.addEventListener("pause", () => setPlaying(false));
+        audio.addEventListener("ended", () => {
+          setPlaying(false);
+          setProgress(0);
+        });
+        audio.addEventListener("timeupdate", () =>
+          setProgress(audio.duration ? audio.currentTime / audio.duration : 0)
+        );
+        audioRef.current = audio;
+      }
+      await audioRef.current.play();
+    } catch {
+      audioRef.current = null;
+      setError(t("song.unavailable"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!track) return null;
+
+  return (
+    <div className={"gift-song" + (playing ? " playing" : "")}>
+      <div className="vinyl" aria-hidden="true">
+        <div className="vinyl-disc">
+          {track.cover && (
+            // eslint-disable-next-line @next/next/no-img-element -- Deezer cover
+            <img src={track.cover} alt="" />
+          )}
+        </div>
+        <div className="vinyl-arm" />
+      </div>
+      <div className="gift-song-info">
+        <p className="gift-song-title">{track.title}</p>
+        <p className="gift-song-artist">{track.artist}</p>
+        <div className="gift-song-controls">
+          <button
+            type="button"
+            className="play-btn"
+            onClick={toggle}
+            disabled={loading}
+            aria-label={playing ? t("song.pause") : t("song.play")}
+          >
+            {loading ? <span className="spinner" /> : playing ? "❚❚" : "▶"}
+          </button>
+          <div className="song-progress" aria-hidden="true">
+            <div style={{ width: progress * 100 + "%" }} />
+          </div>
+        </div>
+        {error && <p className="form-error">{error}</p>}
+        {track.link && (
+          <a className="gift-song-link" href={track.link} target="_blank" rel="noreferrer">
+            {t("song.listenOn")} ↗
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function SongEditor({ block, onChange }) {
+  const { t } = useLanguage();
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [searching, setSearching] = useState(!block.track);
+
+  const search = async (e) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/deezer?q=" + encodeURIComponent(query));
+      if (!res.ok) throw new Error();
+      setResults(await res.json());
+    } catch {
+      setError(t("admin.searchError"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (block.track && !searching) {
+    return (
+      <div className="song-editor-picked">
+        <SongView block={block} />
+        <button type="button" className="btn btn-small btn-ghost" onClick={() => setSearching(true)}>
+          {t("admin.change")}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="song-editor">
+      {/* A div, not a form: this sits inside the day editor. */}
+      <div className="song-search">
+        <input
+          className="field"
+          type="search"
+          value={query}
+          placeholder={t("admin.searchPlaceholder")}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && search(e)}
+        />
+        <button type="button" className="btn btn-small" onClick={search} disabled={busy}>
+          {busy ? t("admin.searching") : "🔍 " + t("admin.search")}
+        </button>
+      </div>
+      {error && <p className="form-error">{error}</p>}
+      {results && results.length === 0 && <p className="hint">{t("admin.noResults")}</p>}
+      {results && results.length > 0 && (
+        <ul className="song-results">
+          {results.map((r) => (
+            <li key={r.id}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- Deezer cover */}
+              <img src={r.cover} alt="" width={48} height={48} />
+              <div className="song-result-text">
+                <strong>{r.title}</strong>
+                <span>
+                  {r.artist}
+                  {!r.hasPreview && " · " + t("admin.noPreview")}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn btn-small"
+                onClick={() => {
+                  onChange({
+                    ...block,
+                    track: {
+                      id: r.id,
+                      title: r.title,
+                      artist: r.artist,
+                      album: r.album,
+                      cover: r.cover,
+                      link: r.link,
+                    },
+                  });
+                  setSearching(false);
+                  setResults(null);
+                }}
+              >
+                {t("admin.pick")}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
