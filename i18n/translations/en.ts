@@ -111,7 +111,10 @@ const en = {
     translateFrom: "Translate from {lang}",
     translating: "Translating…",
     translateError: "Translation failed. Is DEEPL_API_KEY set?",
-    translateHint: "Write in one language, then translate into the other two. You can still edit everything.",
+    translateHint: "Write in one language. When you save, the other two are translated for you (or do it now with the button). You can still edit everything.",
+    fieldRequired: "Required. Write it in at least one language.",
+    fieldMissing: "Missing in: {langs}",
+    incomplete: "Fill in the marked fields first.",
     // photo block
     choosePhoto: "Choose photo",
     replacePhoto: "Replace photo",

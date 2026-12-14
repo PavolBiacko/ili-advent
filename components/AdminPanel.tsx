@@ -1,26 +1,38 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BLOCK_TYPES, filledBlocks, newBlock, type Block, type BlockType, type DayData } from "@/lib/blocks";
+import {
+  BLOCK_TYPES,
+  dayIsComplete,
+  filledBlocks,
+  newBlock,
+  type Block,
+  type BlockType,
+  type DayData,
+} from "@/lib/blocks";
 import { DAY_COUNT } from "@/lib/config";
 import { isUnlocked, unlockedCount, unlockTime } from "@/lib/time";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { BLOCK_COMPONENTS, BlockEditor } from "./blocks";
+import { ShowProblemsContext } from "./blocks/problems";
+import { fillMissingTranslations } from "./blocks/translate";
 import ConfirmDialog, { type ConfirmRequest } from "./ConfirmDialog";
 import GiftDialog from "./GiftDialog";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 const DAYS = Array.from({ length: DAY_COUNT }, (_, i) => i + 1);
 
-type SaveState = "idle" | "saving" | "saved" | "error";
+type SaveState = "idle" | "translating" | "saving" | "saved" | "error" | "translateError" | "incomplete";
 
 export default function AdminPanel({ serverNow }: { serverNow: number }) {
-  const { t, formatDate } = useLanguage();
+  const { lang, t, formatDate } = useLanguage();
   const [saved, setSaved] = useState<Record<number, DayData> | null>(null); // as stored
   const [loadError, setLoadError] = useState(false);
   const [selected, setSelected] = useState(() => Math.min(DAY_COUNT, Math.max(1, unlockedCount(serverNow))));
   const [draft, setDraft] = useState<DayData | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  // After a save attempt, missing texts and translations get highlighted.
+  const [showProblems, setShowProblems] = useState(false);
   const [preview, setPreview] = useState(false);
   // Gifts Ili has already opened, and the one being closed right now.
   const [opened, setOpened] = useState<number[]>([]);
@@ -83,6 +95,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
     setCloseError(false);
     setDraft(structuredClone(saved[day] || { blocks: [] }));
     setSaveState("idle");
+    setShowProblems(false);
   };
 
   // Every edit of the open day goes through here.
@@ -138,19 +151,37 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
     }
   };
 
+  // Translates whatever was left in only one language, checks that every
+  // text is complete, and only then saves.
   const save = async () => {
+    if (!draft) return;
+    setSaveState("translating");
+    let ready: DayData;
+    try {
+      ready = await fillMissingTranslations(draft, lang);
+    } catch {
+      setSaveState("translateError");
+      return;
+    }
+    setDraft(ready);
+    if (!dayIsComplete(ready)) {
+      setShowProblems(true);
+      setSaveState("incomplete");
+      return;
+    }
     setSaveState("saving");
     try {
       const res = await fetch("/api/admin/days/" + selected, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(draft),
+        body: JSON.stringify(ready),
       });
       if (!res.ok) throw new Error();
       const stored = (await res.json()) as DayData;
       setSaved((s) => ({ ...s, [selected]: stored }));
       setDraft(structuredClone(stored));
       setSaveState("saved");
+      setShowProblems(false);
     } catch {
       setSaveState("error");
     }
@@ -284,47 +315,49 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
 
           {draft.blocks.length === 0 && <p className="hint admin-empty">{t("admin.noBlocks")}</p>}
 
-          {draft.blocks.map((block, index) => {
-            const { icon } = BLOCK_COMPONENTS[block.type];
-            return (
-              <article className="block-card" key={block.id}>
-                <header className="block-card-head">
-                  <span className="block-card-title">
-                    {icon} {t("blocks." + block.type)}
-                  </span>
-                  <span className="block-card-actions">
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      onClick={() => moveBlock(index, -1)}
-                      disabled={index === 0}
-                      aria-label={t("admin.moveUp")}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      onClick={() => moveBlock(index, 1)}
-                      disabled={index === draft.blocks.length - 1}
-                      aria-label={t("admin.moveDown")}
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-btn icon-btn-danger"
-                      onClick={() => askRemoveBlock(index, block.type)}
-                      aria-label={t("admin.remove")}
-                    >
-                      🗑
-                    </button>
-                  </span>
-                </header>
-                <BlockEditor block={block} day={selected} onChange={(b) => updateBlock(index, b)} />
-              </article>
-            );
-          })}
+          <ShowProblemsContext value={showProblems}>
+            {draft.blocks.map((block, index) => {
+              const { icon } = BLOCK_COMPONENTS[block.type];
+              return (
+                <article className="block-card" key={block.id}>
+                  <header className="block-card-head">
+                    <span className="block-card-title">
+                      {icon} {t("blocks." + block.type)}
+                    </span>
+                    <span className="block-card-actions">
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => moveBlock(index, -1)}
+                        disabled={index === 0}
+                        aria-label={t("admin.moveUp")}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => moveBlock(index, 1)}
+                        disabled={index === draft.blocks.length - 1}
+                        aria-label={t("admin.moveDown")}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-btn icon-btn-danger"
+                        onClick={() => askRemoveBlock(index, block.type)}
+                        aria-label={t("admin.remove")}
+                      >
+                        🗑
+                      </button>
+                    </span>
+                  </header>
+                  <BlockEditor block={block} day={selected} onChange={(b) => updateBlock(index, b)} />
+                </article>
+              );
+            })}
+          </ShowProblemsContext>
 
           <div className="add-row">
             <span className="add-label">{t("admin.add")}:</span>
@@ -337,21 +370,27 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
 
           <div className="save-bar">
             <span className={"save-status save-" + saveState}>
-              {saveState === "saving"
-                ? t("admin.saving")
-                : saveState === "saved"
-                  ? t("admin.saved")
-                  : saveState === "error"
-                    ? t("admin.saveError")
-                    : dirty
-                      ? t("admin.unsaved")
-                      : ""}
+              {saveState === "translating"
+                ? t("admin.translating")
+                : saveState === "translateError"
+                  ? t("admin.translateError")
+                  : saveState === "incomplete"
+                    ? t("admin.incomplete")
+                    : saveState === "saving"
+                      ? t("admin.saving")
+                      : saveState === "saved"
+                        ? t("admin.saved")
+                        : saveState === "error"
+                          ? t("admin.saveError")
+                          : dirty
+                            ? t("admin.unsaved")
+                            : ""}
             </span>
             <button
               type="button"
               className="btn btn-primary"
               onClick={askSave}
-              disabled={saveState === "saving" || !dirty}
+              disabled={saveState === "saving" || saveState === "translating" || !dirty}
             >
               {t("admin.save")}
             </button>
@@ -359,9 +398,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
         </section>
       )}
 
-      {preview && draft && (
-        <GiftDialog day={selected} status="ready" data={draft} onClose={() => setPreview(false)} />
-      )}
+      {preview && draft && <GiftDialog day={selected} status="ready" data={draft} onClose={() => setPreview(false)} />}
       {confirm && (
         <ConfirmDialog
           {...confirm}
@@ -375,4 +412,3 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
     </main>
   );
 }
-

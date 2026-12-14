@@ -69,8 +69,19 @@ export function isPhotoPathForDay(path: unknown, day: number): path is string {
 // Incoming data is untrusted, so `clean` takes a loose record.
 type Raw = Record<string, unknown>;
 
+/** Keys of a block's data that hold a text in all three languages. */
+type TranslatedKey<T extends BlockType> = {
+  [K in keyof BlockData<T>]: BlockData<T>[K] extends Translated ? K : never;
+}[keyof BlockData<T>];
+
 interface BlockSchema<T extends BlockType> {
   create: () => BlockData<T>;
+  /**
+   * Its texts kept in all three languages. A required one must be written;
+   * any one that is written must be there in every language (the admin
+   * view translates missing ones when saving).
+   */
+  translated: { key: TranslatedKey<T>; required: boolean }[];
   clean: (raw: Raw, day: number) => BlockData<T>;
   isEmpty: (block: BlockOf<T>) => boolean;
 }
@@ -78,11 +89,13 @@ interface BlockSchema<T extends BlockType> {
 export const BLOCK_SCHEMAS: { [T in BlockType]: BlockSchema<T> } = {
   text: {
     create: () => ({ text: emptyTranslated() }),
+    translated: [{ key: "text", required: true }],
     clean: (b) => ({ text: cleanTranslated(b.text) }),
     isEmpty: (b) => LANGS.every((l) => !b.text[l]?.trim()),
   },
   photo: {
     create: () => ({ path: "", caption: emptyTranslated() }),
+    translated: [{ key: "caption", required: false }],
     clean: (b, day) => ({
       path: isPhotoPathForDay(b.path, day) ? b.path : "",
       caption: cleanTranslated(b.caption, 500),
@@ -91,6 +104,7 @@ export const BLOCK_SCHEMAS: { [T in BlockType]: BlockSchema<T> } = {
   },
   song: {
     create: () => ({ track: null }),
+    translated: [],
     clean: (b) => {
       const t = b.track as Partial<Record<keyof SongTrack, unknown>> | null | undefined;
       if (!t || !Number.isInteger(t.id)) return { track: null };
@@ -158,4 +172,48 @@ export function photoPaths(dayData: DayData | undefined | null): string[] {
   return (dayData?.blocks ?? [])
     .filter((b): b is PhotoBlock => b.type === "photo" && Boolean(b.path))
     .map((b) => b.path);
+}
+
+// ---------- texts in three languages ----------
+
+export interface TranslatedField {
+  key: string;
+  required: boolean;
+  value: Translated;
+}
+
+/** The three-language texts of a block, with their current values. */
+export function translatedFields(block: Block): TranslatedField[] {
+  const schema = BLOCK_SCHEMAS[block.type] as BlockSchema<typeof block.type>;
+  return schema.translated.map(({ key, required }) => ({
+    key: key as string,
+    required,
+    value: (block as unknown as Record<string, Translated>)[key as string] ?? emptyTranslated(),
+  }));
+}
+
+/** Returns the block with one of its three-language texts replaced. */
+export function withTranslated<B extends Block>(block: B, key: string, value: Translated): B {
+  return { ...block, [key]: value };
+}
+
+/** Languages that still have no text. */
+export function missingLangs(value: Translated | undefined): Lang[] {
+  return LANGS.filter((l) => !value?.[l]?.trim());
+}
+
+/**
+ * What is wrong with a three-language text: "empty" when it's required but
+ * not written at all, "partial" when some languages are missing.
+ */
+export function fieldProblem(value: Translated | undefined, required: boolean): "empty" | "partial" | null {
+  const missing = missingLangs(value).length;
+  if (missing === 0) return null;
+  if (missing === LANGS.length) return required ? "empty" : null;
+  return "partial";
+}
+
+/** True when every text of the day is complete and ready to save. */
+export function dayIsComplete(dayData: DayData): boolean {
+  return dayData.blocks.every((b) => translatedFields(b).every((f) => !fieldProblem(f.value, f.required)));
 }

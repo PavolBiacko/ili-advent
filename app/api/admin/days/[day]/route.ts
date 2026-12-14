@@ -1,4 +1,5 @@
 import { getSession, jsonError } from "@/lib/auth";
+import { cleanDay, dayIsComplete } from "@/lib/blocks";
 import { saveDay } from "@/lib/storage";
 import { isValidDay } from "@/lib/time";
 
@@ -11,6 +12,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ day:
 
   const body = await request.json().catch(() => null);
   if (!body) return jsonError("Bad data", 400);
+  // Every text must be written in all three languages (the admin view
+  // translates the missing ones before sending).
+  if (!dayIsComplete(cleanDay(body, day))) return jsonError("Missing text or translations", 400);
 
   try {
     return Response.json(await saveDay(day, body));
