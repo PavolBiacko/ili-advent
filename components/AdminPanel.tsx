@@ -247,6 +247,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
           const count = saved ? filledBlocks(saved[day]).length : 0;
           const open = isUnlocked(day, serverNow);
           const byHand = locked.includes(day);
+          const today = day === unlockedCount(serverNow);
           return (
             <button
               key={day}
@@ -257,7 +258,8 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
                 (count ? " filled" : "") +
                 (open ? " is-open" : "") +
                 (opened.includes(day) ? " opened" : "") +
-                (byHand ? " locked-by-hand" : "")
+                (byHand ? " locked-by-hand" : "") +
+                (today ? " today" : "")
               }
               onClick={() => selectDay(day)}
               title={

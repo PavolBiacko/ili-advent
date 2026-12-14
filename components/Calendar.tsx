@@ -161,6 +161,7 @@ export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, d
               unlocking={unlocking.includes(day)}
               opening={opening === day}
               shaking={shaking === day}
+              today={day === count}
               label={
                 !locked
                   ? t("calendar.dayAria", { n: day })

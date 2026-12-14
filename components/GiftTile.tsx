@@ -40,11 +40,13 @@ interface GiftTileProps {
   unlocking: boolean;
   opening: boolean;
   shaking: boolean;
+  /** Today's gift: drawn with a soft glow behind it. */
+  today: boolean;
   label: string;
   onClick: () => void;
 }
 
-export default function GiftTile({ day, status, unlocking, opening, shaking, label, onClick }: GiftTileProps) {
+export default function GiftTile({ day, status, unlocking, opening, shaking, today, label, onClick }: GiftTileProps) {
   const isLast = day === DAY_COUNT;
   const color = isLast ? "gold" : COLORS[(day * 7) % COLORS.length];
   const cls = [
@@ -55,6 +57,7 @@ export default function GiftTile({ day, status, unlocking, opening, shaking, lab
     unlocking && "tile-unlocking",
     opening && "tile-opening",
     shaking && "tile-shake",
+    today && "tile-today",
   ]
     .filter(Boolean)
     .join(" ");
@@ -68,6 +71,7 @@ export default function GiftTile({ day, status, unlocking, opening, shaking, lab
       onClick={onClick}
       aria-label={label}
     >
+      {today && <span className="today-halo" aria-hidden="true" />}
       <span className="gift" aria-hidden="true">
         <span className="gift-lid">
           <span className="gift-bow">
