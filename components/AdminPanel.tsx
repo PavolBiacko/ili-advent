@@ -196,7 +196,8 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
 
   return (
     <main className="admin-page">
-      <header className="topbar">
+      {/* Stays at the top while scrolling, like the save bar at the bottom. */}
+      <header className="topbar topbar-floating">
         <LanguageSwitcher />
         <div className="topbar-actions">
           <Link className="btn btn-small btn-ghost" href="/">
