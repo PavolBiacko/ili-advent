@@ -1,7 +1,7 @@
-// Serves a photo from private storage, only once its day has unlocked
-// (the admin can always see them).
+// Serves a photo from private storage, only once its day has unlocked and
+// isn't locked by hand (the admin can always see them).
 import { getServerNow, getSession, jsonError } from "@/lib/auth";
-import { readPhoto } from "@/lib/storage";
+import { getLockedDays, readPhoto } from "@/lib/storage";
 import { isUnlocked } from "@/lib/time";
 
 export async function GET(request: Request) {
@@ -13,7 +13,10 @@ export async function GET(request: Request) {
   if (!match) return jsonError("Bad photo path", 400);
 
   const day = Number(match[1]);
-  if (session.role !== "admin" && !isUnlocked(day, await getServerNow())) {
+  if (
+    session.role !== "admin" &&
+    (!isUnlocked(day, await getServerNow()) || (await getLockedDays()).includes(day))
+  ) {
     return jsonError("locked", 403);
   }
 

@@ -36,6 +36,8 @@ const en = {
     dayAria: "Day {n}",
     lockedAria: "Day {n}, opens on {date}",
     lockedHint: "Patience, my love. Day {n} opens on {date} 🔒",
+    lockedByHandAria: "Day {n}, locked for now",
+    lockedByHandHint: "Day {n} is still a little secret, my love. Wait a bit longer 🔒",
     justUnlocked: "Day {n} just unlocked! 🎁",
   },
 
@@ -46,6 +48,7 @@ const en = {
     loading: "Unwrapping…",
     error: "The gift didn't load. Please try again.",
     notYet: "Not yet, my love. This one opens on {date}.",
+    lockedByHand: "This one is still a little secret, my love. Wait a bit longer ❤️",
   },
 
   song: {
@@ -83,6 +86,14 @@ const en = {
     openedByIli: "Ili has opened this gift",
     closeForIli: "Close it again",
     closing: "Closing…",
+    lockedByAdmin: "Locked by hand",
+    lockedByAdminHint: "Locked by hand: Ili can't open it until you unlock it.",
+    lockGift: "Lock",
+    unlockGift: "Unlock",
+    lockTitle: "Lock this gift?",
+    lockConfirm: "Ili won't be able to open day {n}, even after its date, until you unlock it.",
+    unlockTitle: "Unlock this gift?",
+    unlockConfirm: "Day {n} will follow its normal date again.",
     preview: "Preview",
     noBlocks: "No gift parts yet. Add a text, photo or song below.",
     loadError: "Could not load the days.",

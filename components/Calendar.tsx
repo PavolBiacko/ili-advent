@@ -28,15 +28,18 @@ interface CalendarProps {
   serverNow: number;
   /** Gifts Ili has opened, as stored on the server. */
   openedDays: number[];
+  /** Gifts the admin locked by hand: they stay shut even after their date. */
+  lockedDays: number[];
   isAdmin: boolean;
   devMode: boolean;
 }
 
-export default function Calendar({ serverNow, openedDays, isAdmin, devMode }: CalendarProps) {
+export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, devMode }: CalendarProps) {
   const { t, formatDate } = useLanguage();
   const router = useRouter();
   const now = useClock(serverNow);
   const count = unlockedCount(now);
+  const isLocked = (day: number) => day > count || lockedDays.includes(day);
 
   // The server records the opening when Ili loads a gift; this just
   // updates the tile straight away. The admin opening a gift doesn't count.
@@ -54,7 +57,8 @@ export default function Calendar({ serverNow, openedDays, isAdmin, devMode }: Ca
   // play the unlock animation on it.
   const prevCount = useRef(count);
   const onNewDay = useEffectEvent((before: number) => {
-    const fresh = DAYS.filter((d) => d > before && d <= count);
+    const fresh = DAYS.filter((d) => d > before && d <= count && !lockedDays.includes(d));
+    if (!fresh.length) return;
     setUnlocking((u) => [...u, ...fresh]);
     setToast(t("calendar.justUnlocked", { n: count }));
     document.querySelector('[data-day="' + count + '"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -86,7 +90,10 @@ export default function Calendar({ serverNow, openedDays, isAdmin, devMode }: Ca
         return;
       }
       if (res.status === 403) {
-        setGift({ day, status: "error", message: t("gift.notYet", { date: formatDate(unlockTime(day)) }) });
+        const message = lockedDays.includes(day)
+          ? t("gift.lockedByHand")
+          : t("gift.notYet", { date: formatDate(unlockTime(day)) });
+        setGift({ day, status: "error", message });
         return;
       }
       if (!res.ok) throw new Error();
@@ -98,10 +105,14 @@ export default function Calendar({ serverNow, openedDays, isAdmin, devMode }: Ca
 
   const onTileClick = (day: number) => {
     if (opening) return;
-    if (day > count) {
+    if (isLocked(day)) {
       setShaking(day);
       setTimeout(() => setShaking(null), 600);
-      setToast(t("calendar.lockedHint", { n: day, date: formatDate(unlockTime(day)) }));
+      setToast(
+        day > count
+          ? t("calendar.lockedHint", { n: day, date: formatDate(unlockTime(day)) })
+          : t("calendar.lockedByHandHint", { n: day }),
+      );
       return;
     }
     // Let the box open first, then show the gift.
@@ -140,7 +151,7 @@ export default function Calendar({ serverNow, openedDays, isAdmin, devMode }: Ca
 
       <div className="grid" role="group" aria-label={t("calendar.gridLabel")}>
         {DAYS.map((day) => {
-          const locked = day > count;
+          const locked = isLocked(day);
           const date = formatDate(unlockTime(day));
           return (
             <GiftTile
@@ -150,7 +161,13 @@ export default function Calendar({ serverNow, openedDays, isAdmin, devMode }: Ca
               unlocking={unlocking.includes(day)}
               opening={opening === day}
               shaking={shaking === day}
-              label={locked ? t("calendar.lockedAria", { n: day, date }) : t("calendar.dayAria", { n: day })}
+              label={
+                !locked
+                  ? t("calendar.dayAria", { n: day })
+                  : day > count
+                    ? t("calendar.lockedAria", { n: day, date })
+                    : t("calendar.lockedByHandAria", { n: day })
+              }
               onClick={() => onTileClick(day)}
             />
           );

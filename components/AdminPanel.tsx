@@ -26,6 +26,9 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
   const [opened, setOpened] = useState<number[]>([]);
   const [closing, setClosing] = useState(false);
   const [closeError, setCloseError] = useState(false);
+  // Gifts locked by hand, and whether a lock change is on its way.
+  const [locked, setLocked] = useState<number[]>([]);
+  const [locking, setLocking] = useState(false);
   // The "are you sure?" popup, when one is showing.
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
 
@@ -40,6 +43,10 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
     fetch("/api/admin/opened", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((days: number[]) => setOpened(days))
+      .catch(() => setLoadError(true));
+    fetch("/api/admin/locked", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((days: number[]) => setLocked(days))
       .catch(() => setLoadError(true));
     // Load once on open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,6 +156,33 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
     }
   };
 
+  // Locks or unlocks a gift by hand, whatever its date says.
+  const toggleLock = async (day: number, lock: boolean) => {
+    setLocking(true);
+    setCloseError(false);
+    try {
+      const res = await fetch("/api/admin/locked?day=" + day, { method: lock ? "PUT" : "DELETE" });
+      if (!res.ok) throw new Error();
+      setLocked((await res.json()) as number[]);
+    } catch {
+      setCloseError(true);
+    } finally {
+      setLocking(false);
+    }
+  };
+
+  const askToggleLock = () => {
+    const lock = !locked.includes(selected);
+    const day = selected;
+    setConfirm({
+      title: t(lock ? "admin.lockTitle" : "admin.unlockTitle"),
+      message: t(lock ? "admin.lockConfirm" : "admin.unlockConfirm", { n: day }),
+      confirmLabel: t(lock ? "admin.lockGift" : "admin.unlockGift"),
+      danger: lock,
+      onConfirm: () => toggleLock(day, lock),
+    });
+  };
+
   const askSave = () => {
     setConfirm({
       title: t("admin.saveTitle"),
@@ -180,6 +214,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
         {DAYS.map((day) => {
           const count = saved ? filledBlocks(saved[day]).length : 0;
           const open = isUnlocked(day, serverNow);
+          const byHand = locked.includes(day);
           return (
             <button
               key={day}
@@ -189,14 +224,21 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
                 (day === selected ? " active" : "") +
                 (count ? " filled" : "") +
                 (open ? " is-open" : "") +
-                (opened.includes(day) ? " opened" : "")
+                (opened.includes(day) ? " opened" : "") +
+                (byHand ? " locked-by-hand" : "")
               }
               onClick={() => selectDay(day)}
-              title={open ? t("admin.open") : t("admin.unlocksOn", { date: formatDate(unlockTime(day)) })}
+              title={
+                byHand
+                  ? t("admin.lockedByAdmin")
+                  : open
+                    ? t("admin.open")
+                    : t("admin.unlocksOn", { date: formatDate(unlockTime(day)) })
+              }
             >
               <span className="admin-day-num">{day}</span>
               <span className="admin-day-meta">
-                {open ? "🔓" : "🔒"} {count ? t("admin.filled", { n: count }) : t("admin.emptyDay")}
+                {byHand ? "⛔" : open ? "🔓" : "🔒"} {count ? t("admin.filled", { n: count }) : t("admin.emptyDay")}
               </span>
               {opened.includes(day) && (
                 <span className="admin-day-opened" title={t("admin.openedByIli")}>
@@ -218,6 +260,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
                   ? "🔓 " + t("admin.open")
                   : "🔒 " + t("admin.unlocksOn", { date: formatDate(unlockTime(selected)) })}
               </p>
+              {locked.includes(selected) && <p className="hint locked-hint">⛔ {t("admin.lockedByAdminHint")}</p>}
               {opened.includes(selected) && (
                 <p className="opened-row">
                   <span>❤ {t("admin.openedByIli")}</span>
@@ -228,9 +271,14 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
               )}
               {closeError && <p className="form-error">{t("admin.saveError")}</p>}
             </div>
-            <button type="button" className="btn btn-small btn-ghost" onClick={() => setPreview(true)}>
-              👁 {t("admin.preview")}
-            </button>
+            <div className="admin-editor-tools">
+              <button type="button" className="btn btn-small btn-ghost" onClick={askToggleLock} disabled={locking}>
+                {locked.includes(selected) ? "🔓 " + t("admin.unlockGift") : "🔒 " + t("admin.lockGift")}
+              </button>
+              <button type="button" className="btn btn-small btn-ghost" onClick={() => setPreview(true)}>
+                👁 {t("admin.preview")}
+              </button>
+            </div>
           </div>
 
           {draft.blocks.length === 0 && <p className="hint admin-empty">{t("admin.noBlocks")}</p>}

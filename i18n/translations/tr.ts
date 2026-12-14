@@ -31,6 +31,8 @@ const tr: Strings = {
     dayAria: "{n}. gün",
     lockedAria: "{n}. gün, {date} tarihinde açılır",
     lockedHint: "Sabır, aşkım. {n}. gün {date} tarihinde açılıyor 🔒",
+    lockedByHandAria: "{n}. gün, şimdilik kilitli",
+    lockedByHandHint: "{n}. gün hâlâ küçük bir sır, aşkım. Biraz daha bekle 🔒",
     justUnlocked: "{n}. gün az önce açıldı! 🎁",
   },
 
@@ -41,6 +43,7 @@ const tr: Strings = {
     loading: "Açılıyor…",
     error: "Hediye yüklenemedi. Lütfen tekrar dene.",
     notYet: "Henüz değil, aşkım. Bu hediye {date} tarihinde açılıyor.",
+    lockedByHand: "Bu hâlâ küçük bir sır, aşkım. Biraz daha bekle ❤️",
   },
 
   song: {
@@ -78,6 +81,14 @@ const tr: Strings = {
     openedByIli: "Ili bu hediyeyi açtı",
     closeForIli: "Tekrar kapat",
     closing: "Kapatılıyor…",
+    lockedByAdmin: "Elle kilitlendi",
+    lockedByAdminHint: "Elle kilitlendi: kilidi açana kadar Ili bunu açamaz.",
+    lockGift: "Kilitle",
+    unlockGift: "Kilidi aç",
+    lockTitle: "Bu hediye kilitlensin mi?",
+    lockConfirm: "Kilidi açana kadar Ili {n}. günü, tarihi geçse bile açamayacak.",
+    unlockTitle: "Bu hediyenin kilidi açılsın mı?",
+    unlockConfirm: "{n}. gün yine normal tarihine göre açılacak.",
     preview: "Önizleme",
     noBlocks: "Henüz hediye parçası yok. Aşağıdan metin, fotoğraf veya şarkı ekle.",
     loadError: "Günler yüklenemedi.",

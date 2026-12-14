@@ -31,6 +31,8 @@ const sk: Strings = {
     dayAria: "Deň {n}",
     lockedAria: "Deň {n}, otvorí sa {date}",
     lockedHint: "Trpezlivosť, láska. Deň {n} sa otvorí {date} 🔒",
+    lockedByHandAria: "Deň {n}, zatiaľ zamknutý",
+    lockedByHandHint: "Deň {n} je ešte malé tajomstvo, láska. Ešte chvíľku počkaj 🔒",
     justUnlocked: "Deň {n} sa práve otvoril! 🎁",
   },
 
@@ -41,6 +43,7 @@ const sk: Strings = {
     loading: "Rozbaľujem…",
     error: "Darček sa nenačítal. Skús to znova.",
     notYet: "Ešte nie, láska. Tento sa otvorí {date}.",
+    lockedByHand: "Tento je ešte malé tajomstvo, láska. Ešte chvíľku počkaj ❤️",
   },
 
   song: {
@@ -78,6 +81,14 @@ const sk: Strings = {
     openedByIli: "Ili tento darček už otvorila",
     closeForIli: "Znova zatvoriť",
     closing: "Zatváram…",
+    lockedByAdmin: "Ručne zamknutý",
+    lockedByAdminHint: "Ručne zamknutý: Ili ho neotvorí, kým ho neodomkneš.",
+    lockGift: "Zamknúť",
+    unlockGift: "Odomknúť",
+    lockTitle: "Zamknúť tento darček?",
+    lockConfirm: "Ili nebude môcť otvoriť deň {n}, ani po jeho dátume, kým ho neodomkneš.",
+    unlockTitle: "Odomknúť tento darček?",
+    unlockConfirm: "Deň {n} sa bude znova riadiť svojím dátumom.",
     preview: "Náhľad",
     noBlocks: "Zatiaľ žiadne časti. Pridaj nižšie text, fotku alebo pesničku.",
     loadError: "Dni sa nepodarilo načítať.",

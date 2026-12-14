@@ -135,10 +135,13 @@ export function isPhotoType(type: string): boolean {
 // Kept on the server (not in the browser), so it's the same on every
 // device and survives logging out. The admin can close a gift again.
 
+// Small lists of day numbers kept as JSON: which gifts Ili has opened,
+// and which ones the admin has locked by hand.
 const OPENED_PATH = "state/opened.json";
+const LOCKED_PATH = "state/locked.json";
 
-export async function getOpenedDays(): Promise<number[]> {
-  const file = await readFile(OPENED_PATH);
+async function getDayList(path: string): Promise<number[]> {
+  const file = await readFile(path);
   if (!file) return [];
   try {
     const list: unknown = JSON.parse(new TextDecoder().decode(file.data));
@@ -150,12 +153,20 @@ export async function getOpenedDays(): Promise<number[]> {
   }
 }
 
-/** Marks a gift as opened (true) or closes it again (false). */
-export async function setDayOpened(day: number, opened: boolean): Promise<number[]> {
-  const current = await getOpenedDays();
-  const has = current.includes(day);
-  if (has === opened) return current; // nothing to change, skip the write
-  const next = opened ? [...current, day].sort((a, b) => a - b) : current.filter((d) => d !== day);
-  await writeFile(OPENED_PATH, JSON.stringify(next), "application/json");
+async function setDayInList(path: string, day: number, present: boolean): Promise<number[]> {
+  const current = await getDayList(path);
+  if (current.includes(day) === present) return current; // nothing to change, skip the write
+  const next = present ? [...current, day].sort((a, b) => a - b) : current.filter((d) => d !== day);
+  await writeFile(path, JSON.stringify(next), "application/json");
   return next;
 }
+
+export const getOpenedDays = () => getDayList(OPENED_PATH);
+
+/** Marks a gift as opened (true) or closes it again (false). */
+export const setDayOpened = (day: number, opened: boolean) => setDayInList(OPENED_PATH, day, opened);
+
+/** Days the admin locked by hand: closed to Ili even after their date. */
+export const getLockedDays = () => getDayList(LOCKED_PATH);
+
+export const setDayLocked = (day: number, locked: boolean) => setDayInList(LOCKED_PATH, day, locked);
