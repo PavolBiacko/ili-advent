@@ -24,6 +24,7 @@ export function TextEditor({ block, onChange }: EditorProps<"text">) {
         onChange={(text) => onChange({ ...block, text })}
         placeholder={t("admin.textPlaceholder")}
         required
+        emojis
       />
       <p className="hint">{t("admin.translateHint")}</p>
     </>

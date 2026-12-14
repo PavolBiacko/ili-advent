@@ -109,6 +109,7 @@ const en = {
     saveConfirmOpen: "Day {n} is already open, so Ili will see the changes right away. Save anyway?",
     // text block
     textPlaceholder: "Write your message…",
+    insertEmoji: "Insert emoji",
     translateFrom: "Translate from {lang}",
     translating: "Translating…",
     translateError: "Translation failed. Is DEEPL_API_KEY set?",

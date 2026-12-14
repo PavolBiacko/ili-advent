@@ -103,6 +103,7 @@ const tr: Strings = {
     saveConfirm: "{n}. günün değişiklikleri kaydedilsin mi?",
     saveConfirmOpen: "{n}. gün zaten açık, Ili değişiklikleri hemen görecek. Yine de kaydedilsin mi?",
     textPlaceholder: "Mesajını yaz…",
+    insertEmoji: "Emoji ekle",
     translateFrom: "{lang} dilinden çevir",
     translating: "Çevriliyor…",
     translateError: "Çeviri başarısız. DEEPL_API_KEY ayarlı mı?",

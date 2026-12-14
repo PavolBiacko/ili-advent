@@ -103,6 +103,7 @@ const sk: Strings = {
     saveConfirm: "Uložiť zmeny pre deň {n}?",
     saveConfirmOpen: "Deň {n} je už otvorený, takže Ili uvidí zmeny hneď. Uložiť aj tak?",
     textPlaceholder: "Napíš svoju správu…",
+    insertEmoji: "Vložiť emoji",
     translateFrom: "Preložiť z {lang}",
     translating: "Prekladám…",
     translateError: "Preklad zlyhal. Je nastavený DEEPL_API_KEY?",

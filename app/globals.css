@@ -1281,6 +1281,20 @@ a {
 .tr-tab.active { background: rgba(232, 184, 74, 0.9); color: #3a1406; border-color: transparent; }
 .tr-tab.active.has-text::after { color: #3a1406; }
 .tr-translate { margin-left: auto; }
+.emoji-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.emoji-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, border-color 0.2s;
+}
+.emoji-btn:hover { transform: scale(1.15); background: rgba(255, 255, 255, 0.14); border-color: var(--glass-border); }
+.emoji-btn:active { transform: scale(0.95); }
 .tr-tab.missing { border-color: #ff8fab; }
 .tr-tab.missing:not(.active) { color: #ffb3c1; }
 .field-invalid { border-color: #ff8fab; box-shadow: 0 0 0 3px rgba(255, 143, 171, 0.2); }

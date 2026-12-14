@@ -2,12 +2,15 @@
 // Admin field for text in three languages, with a DeepL "Translate" button
 // that fills the other two languages from the one you're looking at.
 // After a save attempt it marks a missing required text or missing languages.
-import { useContext, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { fieldProblem, LANGS, missingLangs, type Lang, type Translated } from "@/lib/blocks";
 import { TRANSLATIONS } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { ShowProblemsContext } from "./problems";
 import { translateText } from "./translate";
+
+/** Quick emoji buttons above the big text field. */
+const EMOJIS = ["❤️", "💕", "😘", "🥰", "😍", "🎄", "🎁", "⭐", "❄️", "☃️", "🔥", "🥹"];
 
 interface TranslatableInputProps {
   value: Translated;
@@ -16,6 +19,8 @@ interface TranslatableInputProps {
   placeholder?: string;
   /** Must be written (in at least one language, the rest get translated). */
   required?: boolean;
+  /** Show the emoji buttons (only for the multi-line field). */
+  emojis?: boolean;
 }
 
 export default function TranslatableInput({
@@ -24,6 +29,7 @@ export default function TranslatableInput({
   multiline = true,
   placeholder,
   required = false,
+  emojis = false,
 }: TranslatableInputProps) {
   const { lang, t } = useLanguage();
   const [active, setActive] = useState<Lang>(lang);
@@ -45,6 +51,21 @@ export default function TranslatableInput({
     } finally {
       setBusy(false);
     }
+  };
+
+  // Puts the emoji where the cursor is (or over the selected text) in the
+  // language being edited, and keeps typing right after it.
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const insertEmoji = (emoji: string) => {
+    const area = areaRef.current;
+    const start = area?.selectionStart ?? current.length;
+    const end = area?.selectionEnd ?? start;
+    onChange({ ...value, [active]: current.slice(0, start) + emoji + current.slice(end) });
+    const caret = start + emoji.length;
+    requestAnimationFrame(() => {
+      area?.focus();
+      area?.setSelectionRange(caret, caret);
+    });
   };
 
   const onFieldChange = (e: { target: { value: string } }) => onChange({ ...value, [active]: e.target.value });
@@ -79,15 +100,35 @@ export default function TranslatableInput({
         </button>
       </div>
       {multiline ? (
-        <textarea
-          className={"field field-area" + (problem ? " field-invalid" : "")}
-          value={current}
-          required={required}
-          aria-invalid={Boolean(problem)}
-          placeholder={placeholder}
-          rows={6}
-          onChange={onFieldChange}
-        />
+        <>
+          {emojis && (
+            <div className="emoji-row" role="group" aria-label={t("admin.insertEmoji")}>
+              {EMOJIS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  className="emoji-btn"
+                  // Keep the cursor in the text field.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => insertEmoji(emoji)}
+                  aria-label={t("admin.insertEmoji") + " " + emoji}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+          <textarea
+            ref={areaRef}
+            className={"field field-area" + (problem ? " field-invalid" : "")}
+            value={current}
+            required={required}
+            aria-invalid={Boolean(problem)}
+            placeholder={placeholder}
+            rows={6}
+            onChange={onFieldChange}
+          />
+        </>
       ) : (
         <input
           className={"field" + (problem ? " field-invalid" : "")}
