@@ -1118,6 +1118,24 @@ a {
 .admin-day-num { font-family: var(--font-serif), serif; font-size: 1.35rem; font-weight: 700; }
 .admin-day-meta { font-size: 0.7rem; color: var(--muted); }
 .admin-day.filled { border-color: rgba(232, 184, 74, 0.55); background: rgba(232, 184, 74, 0.12); }
+.admin-day { position: relative; }
+.admin-day-opened {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.75rem;
+  color: var(--rose);
+  text-shadow: 0 0 6px rgba(255, 143, 171, 0.8);
+}
+.opened-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--pink);
+}
 .admin-day.active { background: linear-gradient(135deg, rgba(193, 18, 31, 0.75), rgba(109, 15, 44, 0.85)); border-color: var(--gold); }
 
 .admin-editor {

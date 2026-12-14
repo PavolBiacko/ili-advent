@@ -21,6 +21,10 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
   const [draft, setDraft] = useState<DayData | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [preview, setPreview] = useState(false);
+  // Gifts Ili has already opened, and the one being closed right now.
+  const [opened, setOpened] = useState<number[]>([]);
+  const [closing, setClosing] = useState(false);
+  const [closeError, setCloseError] = useState(false);
 
   useEffect(() => {
     fetch("/api/admin/days", { cache: "no-store" })
@@ -29,6 +33,10 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
         setSaved(days);
         setDraft(structuredClone(days[selected] || { blocks: [] }));
       })
+      .catch(() => setLoadError(true));
+    fetch("/api/admin/opened", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((days: number[]) => setOpened(days))
       .catch(() => setLoadError(true));
     // Load once on open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -48,6 +56,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
     if (day === selected || !saved) return;
     if (dirty && !window.confirm(t("admin.leaveConfirm"))) return;
     setSelected(day);
+    setCloseError(false);
     setDraft(structuredClone(saved[day] || { blocks: [] }));
     setSaveState("idle");
   };
@@ -78,6 +87,21 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
       [blocks[index], blocks[target]] = [blocks[target], blocks[index]];
       return { ...d, blocks };
     });
+  };
+
+  // Makes a gift look unopened again on Ili's calendar.
+  const closeForIli = async () => {
+    setClosing(true);
+    setCloseError(false);
+    try {
+      const res = await fetch("/api/admin/opened?day=" + selected, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      setOpened((await res.json()) as number[]);
+    } catch {
+      setCloseError(true);
+    } finally {
+      setClosing(false);
+    }
   };
 
   const save = async () => {
@@ -126,7 +150,8 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
                 "admin-day" +
                 (day === selected ? " active" : "") +
                 (count ? " filled" : "") +
-                (open ? " is-open" : "")
+                (open ? " is-open" : "") +
+                (opened.includes(day) ? " opened" : "")
               }
               onClick={() => selectDay(day)}
               title={open ? t("admin.open") : t("admin.unlocksOn", { date: formatDate(unlockTime(day)) })}
@@ -135,6 +160,11 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
               <span className="admin-day-meta">
                 {open ? "🔓" : "🔒"} {count ? t("admin.filled", { n: count }) : t("admin.emptyDay")}
               </span>
+              {opened.includes(day) && (
+                <span className="admin-day-opened" title={t("admin.openedByIli")}>
+                  ❤
+                </span>
+              )}
             </button>
           );
         })}
@@ -150,6 +180,15 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
                   ? "🔓 " + t("admin.open")
                   : "🔒 " + t("admin.unlocksOn", { date: formatDate(unlockTime(selected)) })}
               </p>
+              {opened.includes(selected) && (
+                <p className="opened-row">
+                  <span>❤ {t("admin.openedByIli")}</span>
+                  <button type="button" className="btn btn-small btn-ghost" onClick={closeForIli} disabled={closing}>
+                    {closing ? t("admin.closing") : "🎁 " + t("admin.closeForIli")}
+                  </button>
+                </p>
+              )}
+              {closeError && <p className="form-error">{t("admin.saveError")}</p>}
             </div>
             <button type="button" className="btn btn-small btn-ghost" onClick={() => setPreview(true)}>
               👁 {t("admin.preview")}

@@ -26,43 +26,24 @@ interface GiftState {
 
 interface CalendarProps {
   serverNow: number;
-  username: string;
+  /** Gifts Ili has opened, as stored on the server. */
+  openedDays: number[];
   isAdmin: boolean;
   devMode: boolean;
 }
 
-function useOpenedDays(username: string): [Set<number>, (day: number) => void] {
-  const key = "advent-opened-" + username;
-  const [opened, setOpened] = useState<Set<number>>(() => new Set());
-  useEffect(() => {
-    try {
-      // Reading browser storage has to wait until after the first render.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setOpened(new Set<number>(JSON.parse(localStorage.getItem(key) || "[]")));
-    } catch {
-      /* ignore */
-    }
-  }, [key]);
-  const markOpened = (day: number) =>
-    setOpened((prev) => {
-      const next = new Set(prev).add(day);
-      try {
-        localStorage.setItem(key, JSON.stringify([...next]));
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  return [opened, markOpened];
-}
-
-export default function Calendar({ serverNow, username, isAdmin, devMode }: CalendarProps) {
+export default function Calendar({ serverNow, openedDays, isAdmin, devMode }: CalendarProps) {
   const { t, formatDate } = useLanguage();
   const router = useRouter();
   const now = useClock(serverNow);
   const count = unlockedCount(now);
 
-  const [opened, markOpened] = useOpenedDays(username);
+  // The server records the opening when Ili loads a gift; this just
+  // updates the tile straight away. The admin opening a gift doesn't count.
+  const [opened, setOpened] = useState(() => new Set(openedDays));
+  const markOpened = (day: number) => {
+    if (!isAdmin) setOpened((prev) => new Set(prev).add(day));
+  };
   const [unlocking, setUnlocking] = useState<number[]>([]);
   const [opening, setOpening] = useState<number | null>(null);
   const [shaking, setShaking] = useState<number | null>(null);

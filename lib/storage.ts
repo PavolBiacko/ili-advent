@@ -130,3 +130,32 @@ export async function readPhoto(pathname: string): Promise<StoredFile | null> {
 export function isPhotoType(type: string): boolean {
   return Boolean(PHOTO_TYPES[type]);
 }
+
+// ---------- which gifts Ili has opened ----------
+// Kept on the server (not in the browser), so it's the same on every
+// device and survives logging out. The admin can close a gift again.
+
+const OPENED_PATH = "state/opened.json";
+
+export async function getOpenedDays(): Promise<number[]> {
+  const file = await readFile(OPENED_PATH);
+  if (!file) return [];
+  try {
+    const list: unknown = JSON.parse(new TextDecoder().decode(file.data));
+    return Array.isArray(list)
+      ? [...new Set(list.filter((d): d is number => Number.isInteger(d) && d >= 1 && d <= DAY_COUNT))].sort((a, b) => a - b)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Marks a gift as opened (true) or closes it again (false). */
+export async function setDayOpened(day: number, opened: boolean): Promise<number[]> {
+  const current = await getOpenedDays();
+  const has = current.includes(day);
+  if (has === opened) return current; // nothing to change, skip the write
+  const next = opened ? [...current, day].sort((a, b) => a - b) : current.filter((d) => d !== day);
+  await writeFile(OPENED_PATH, JSON.stringify(next), "application/json");
+  return next;
+}
