@@ -73,6 +73,7 @@ const sk: Strings = {
     remove: "Odstrániť",
     moveUp: "Posunúť vyššie",
     moveDown: "Posunúť nižšie",
+    dragToMove: "Potiahni a presuň",
     save: "Uložiť",
     saving: "Ukladám…",
     saved: "Uložené ✓",

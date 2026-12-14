@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from "react";
 import {
   BLOCK_TYPES,
   dayIsComplete,
@@ -135,6 +135,57 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
       return { ...d, blocks };
     });
   };
+
+  // Drag a part by its title bar to move it. The order changes live while
+  // dragging: the part goes where the pointer is among the other parts.
+  // Pointer events, so it works with a mouse and with a finger. The move/up
+  // listeners sit on the window: React moves the card in the page while
+  // reordering, which would make the card itself lose the pointer.
+  const listRef = useRef<HTMLDivElement>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+
+  const startDrag = (e: PointerEvent<HTMLElement>, id: string) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    setDragId(id);
+  };
+
+  const onDragMove = useEffectEvent((clientY: number) => {
+    if (!dragId || !listRef.current) return;
+    // Where the pointer is among the other parts, as they are on screen.
+    let to = 0;
+    for (const card of listRef.current.querySelectorAll<HTMLElement>(":scope > .block-card")) {
+      if (card.dataset.id === dragId) continue;
+      const r = card.getBoundingClientRect();
+      if (clientY > r.top + r.height / 2) to++;
+    }
+    editDraft((d) => {
+      const from = d.blocks.findIndex((b) => b.id === dragId);
+      if (from === -1 || from === to) return d;
+      const blocks = [...d.blocks];
+      const [moved] = blocks.splice(from, 1);
+      blocks.splice(to, 0, moved);
+      return { ...d, blocks };
+    });
+    // Scroll the page when dragging near the top or bottom edge.
+    const edge = 90;
+    if (clientY < edge) window.scrollBy(0, -14);
+    else if (clientY > window.innerHeight - edge) window.scrollBy(0, 14);
+  });
+
+  useEffect(() => {
+    if (!dragId) return;
+    const move = (e: globalThis.PointerEvent) => onDragMove(e.clientY);
+    const end = () => setDragId(null);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    };
+  }, [dragId]);
 
   // Makes a gift look unopened again on Ili's calendar.
   const closeForIli = async () => {
@@ -318,47 +369,60 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
           {draft.blocks.length === 0 && <p className="hint admin-empty">{t("admin.noBlocks")}</p>}
 
           <ShowProblemsContext value={showProblems}>
-            {draft.blocks.map((block, index) => {
-              const { icon } = BLOCK_COMPONENTS[block.type];
-              return (
-                <article className="block-card" key={block.id}>
-                  <header className="block-card-head">
-                    <span className="block-card-title">
-                      {icon} {t("blocks." + block.type)}
-                    </span>
-                    <span className="block-card-actions">
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        onClick={() => moveBlock(index, -1)}
-                        disabled={index === 0}
-                        aria-label={t("admin.moveUp")}
+            <div className={"block-list" + (dragId ? " is-dragging" : "")} ref={listRef}>
+              {draft.blocks.map((block, index) => {
+                const { icon } = BLOCK_COMPONENTS[block.type];
+                return (
+                  <article
+                    className={"block-card" + (dragId === block.id ? " dragging" : "")}
+                    key={block.id}
+                    data-id={block.id}
+                  >
+                    <header className="block-card-head">
+                      <span
+                        className="block-card-title drag-handle"
+                        title={t("admin.dragToMove")}
+                        onPointerDown={(e) => startDrag(e, block.id)}
                       >
-                        ↑
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        onClick={() => moveBlock(index, 1)}
-                        disabled={index === draft.blocks.length - 1}
-                        aria-label={t("admin.moveDown")}
-                      >
-                        ↓
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn icon-btn-danger"
-                        onClick={() => askRemoveBlock(index, block.type)}
-                        aria-label={t("admin.remove")}
-                      >
-                        🗑
-                      </button>
-                    </span>
-                  </header>
-                  <BlockEditor block={block} day={selected} onChange={(b) => updateBlock(index, b)} />
-                </article>
-              );
-            })}
+                        <span className="drag-grip" aria-hidden="true">
+                          ⠿
+                        </span>
+                        {icon} {t("blocks." + block.type)}
+                      </span>
+                      <span className="block-card-actions">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => moveBlock(index, -1)}
+                          disabled={index === 0}
+                          aria-label={t("admin.moveUp")}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => moveBlock(index, 1)}
+                          disabled={index === draft.blocks.length - 1}
+                          aria-label={t("admin.moveDown")}
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn icon-btn-danger"
+                          onClick={() => askRemoveBlock(index, block.type)}
+                          aria-label={t("admin.remove")}
+                        >
+                          🗑
+                        </button>
+                      </span>
+                    </header>
+                    <BlockEditor block={block} day={selected} onChange={(b) => updateBlock(index, b)} />
+                  </article>
+                );
+              })}
+            </div>
           </ShowProblemsContext>
 
           <div className="add-row">

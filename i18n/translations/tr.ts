@@ -73,6 +73,7 @@ const tr: Strings = {
     remove: "Kaldır",
     moveUp: "Yukarı taşı",
     moveDown: "Aşağı taşı",
+    dragToMove: "Taşımak için sürükle",
     save: "Kaydet",
     saving: "Kaydediliyor…",
     saved: "Kaydedildi ✓",

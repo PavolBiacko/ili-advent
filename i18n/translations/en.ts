@@ -78,6 +78,7 @@ const en = {
     remove: "Remove",
     moveUp: "Move up",
     moveDown: "Move down",
+    dragToMove: "Drag to move",
     save: "Save",
     saving: "Saving…",
     saved: "Saved ✓",
