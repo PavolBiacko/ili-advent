@@ -1246,11 +1246,10 @@ a {
 .block-list.is-dragging { user-select: none; }
 .block-list.is-dragging,
 .block-list.is-dragging .drag-handle { cursor: grabbing; }
-.block-card { transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s; }
+.block-card { transition: box-shadow 0.2s, border-color 0.2s; }
 .block-card.dragging {
   position: relative;
   z-index: 5;
-  transform: scale(1.015);
   border-color: var(--gold);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(232, 184, 74, 0.5);
 }

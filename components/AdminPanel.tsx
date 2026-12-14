@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import {
   BLOCK_TYPES,
   dayIsComplete,
@@ -21,6 +21,11 @@ import GiftDialog from "./GiftDialog";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 const DAYS = Array.from({ length: DAY_COUNT }, (_, i) => i + 1);
+
+/** Sets an element's transform straight on the page, outside React. */
+function setTransform(el: HTMLElement, value: string) {
+  el.style.transform = value;
+}
 
 type SaveState = "idle" | "translating" | "saving" | "saved" | "error" | "translateError" | "incomplete";
 
@@ -136,56 +141,124 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
     });
   };
 
-  // Drag a part by its title bar to move it. The order changes live while
-  // dragging: the part goes where the pointer is among the other parts.
-  // Pointer events, so it works with a mouse and with a finger. The move/up
-  // listeners sit on the window: React moves the card in the page while
-  // reordering, which would make the card itself lose the pointer.
+  // Drag a part by its title bar to move it, with the mouse or a finger.
+  // The grabbed card follows the pointer, and the order changes live: the
+  // other cards glide out of its way. The move/up listeners sit on the
+  // window, because React moves the card in the page while reordering,
+  // which would make the card itself lose the pointer.
   const listRef = useRef<HTMLDivElement>(null);
   const [dragId, setDragId] = useState<string | null>(null);
+  // Where the drag started (page coordinates) and where the pointer is now.
+  const drag = useRef<{ id: string; startPageY: number; startTop: number; clientY: number } | null>(null);
+  // Each card's place before the last change, to glide it from there.
+  const cardTops = useRef(new Map<string, number>());
+  const lastOrder = useRef("");
+
+  const cardOf = (id: string) => listRef.current?.querySelector<HTMLElement>(`:scope > [data-id="${id}"]`) ?? null;
+
+  // Keeps the grabbed card under the pointer, wherever its place now is.
+  const followPointer = () => {
+    const d = drag.current;
+    const card = d && cardOf(d.id);
+    if (!d || !card) return;
+    const moved = d.clientY + window.scrollY - d.startPageY;
+    setTransform(card, `translateY(${moved - (card.offsetTop - d.startTop)}px) scale(1.015)`);
+  };
 
   const startDrag = (e: PointerEvent<HTMLElement>, id: string) => {
-    if (e.button !== 0) return;
+    const card = cardOf(id);
+    if (e.button !== 0 || !card) return;
     e.preventDefault();
+    drag.current = { id, startPageY: e.clientY + window.scrollY, startTop: card.offsetTop, clientY: e.clientY };
     setDragId(id);
   };
 
-  const onDragMove = useEffectEvent((clientY: number) => {
-    if (!dragId || !listRef.current) return;
-    // Where the pointer is among the other parts, as they are on screen.
+  const onDragMove = useEffectEvent((clientY: number, autoScroll: boolean) => {
+    const d = drag.current;
+    const card = d && cardOf(d.id);
+    if (!d || !card || !listRef.current) return;
+    d.clientY = clientY;
+    followPointer();
+    // The grabbed card goes above a card once its top edge passes that
+    // card's middle, and below once its bottom edge does.
+    const top = d.startTop + (clientY + window.scrollY - d.startPageY);
+    const bottom = top + card.offsetHeight;
     let to = 0;
-    for (const card of listRef.current.querySelectorAll<HTMLElement>(":scope > .block-card")) {
-      if (card.dataset.id === dragId) continue;
-      const r = card.getBoundingClientRect();
-      if (clientY > r.top + r.height / 2) to++;
+    let isAbove = true; // cards before the grabbed one in the current order
+    for (const other of listRef.current.querySelectorAll<HTMLElement>(":scope > .block-card")) {
+      if (other === card) {
+        isAbove = false;
+        continue;
+      }
+      const middle = other.offsetTop + other.offsetHeight / 2;
+      if (isAbove ? top > middle : bottom > middle) to++;
     }
-    editDraft((d) => {
-      const from = d.blocks.findIndex((b) => b.id === dragId);
-      if (from === -1 || from === to) return d;
-      const blocks = [...d.blocks];
+    editDraft((day) => {
+      const from = day.blocks.findIndex((b) => b.id === d.id);
+      if (from === -1 || from === to) return day;
+      const blocks = [...day.blocks];
       const [moved] = blocks.splice(from, 1);
       blocks.splice(to, 0, moved);
-      return { ...d, blocks };
+      return { ...day, blocks };
     });
     // Scroll the page when dragging near the top or bottom edge.
+    if (!autoScroll) return;
     const edge = 90;
     if (clientY < edge) window.scrollBy(0, -14);
     else if (clientY > window.innerHeight - edge) window.scrollBy(0, 14);
   });
 
+  const endDrag = useEffectEvent(() => {
+    const card = drag.current && cardOf(drag.current.id);
+    if (card) {
+      // Settle the card into its new place.
+      const from = card.style.transform;
+      setTransform(card, "");
+      card.animate([{ transform: from }, { transform: "none" }], { duration: 180, easing: "ease-out" });
+    }
+    drag.current = null;
+    setDragId(null);
+  });
+
   useEffect(() => {
     if (!dragId) return;
-    const move = (e: globalThis.PointerEvent) => onDragMove(e.clientY);
-    const end = () => setDragId(null);
+    const move = (e: globalThis.PointerEvent) => onDragMove(e.clientY, true);
+    const scroll = () => drag.current && onDragMove(drag.current.clientY, false);
+    const end = () => endDrag();
     window.addEventListener("pointermove", move);
+    window.addEventListener("scroll", scroll);
     window.addEventListener("pointerup", end);
     window.addEventListener("pointercancel", end);
     return () => {
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", scroll);
       window.removeEventListener("pointerup", end);
       window.removeEventListener("pointercancel", end);
     };
   }, [dragId]);
+
+  // After the order changes (dragging or the arrow buttons), glide every
+  // card from its old place to the new one.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const cards = [...list.querySelectorAll<HTMLElement>(":scope > .block-card")];
+    const order = cards.map((c) => c.dataset.id).join(",");
+    const reordered = order !== lastOrder.current;
+    lastOrder.current = order;
+    for (const card of cards) {
+      const id = card.dataset.id!;
+      const before = cardTops.current.get(id);
+      const now = card.offsetTop;
+      cardTops.current.set(id, now);
+      if (!reordered || before === undefined || before === now || id === drag.current?.id) continue;
+      card.animate([{ transform: `translateY(${before - now}px)` }, { transform: "none" }], {
+        duration: 220,
+        easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      });
+    }
+    followPointer();
+  });
 
   // Makes a gift look unopened again on Ili's calendar.
   const closeForIli = async () => {
