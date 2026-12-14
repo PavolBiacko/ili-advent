@@ -705,7 +705,10 @@ a {
 .padlock-shackle { transform-origin: 35px 27px; transition: transform 0.3s; }
 .tile-locked:hover .padlock { animation: lock-jiggle 0.5s; }
 .tile-locked .gift { filter: saturate(0.55) brightness(0.75); }
-.tile-shake { animation: shake 0.45s !important; }
+/* Shake the inside, not the tile itself: changing the tile's own animation
+   would replay its fade-in and make it vanish for a moment. */
+.tile-shake .gift,
+.tile-shake .lock-overlay { animation: shake 0.45s; }
 
 @keyframes lock-jiggle {
   25% { transform: rotate(-10deg); }
