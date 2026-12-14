@@ -418,7 +418,9 @@ a {
 .page-title {
   text-align: center;
   font-size: clamp(2.6rem, 10vw, 5rem);
-  margin: calc(22px - 0.3em) -0.35em calc(6px - 0.3em);
+  /* Taller line so the script's tails (Y, g, k…) don't reach the text below. */
+  line-height: 1.45;
+  margin: calc(10px - 0.3em) -0.35em calc(4px - 0.3em);
 }
 
 /* countdown */
