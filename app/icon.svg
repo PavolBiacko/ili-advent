@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d81e3a"/>
+      <stop offset="1" stop-color="#6d0f2c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a3"/>
+      <stop offset="1" stop-color="#e0a52f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <!-- the gift -->
+  <rect x="13" y="36" width="38" height="20" rx="3" fill="#fff3e6"/>
+  <rect x="9" y="27" width="46" height="11" rx="3" fill="#fffaf3"/>
+  <rect x="13" y="38" width="38" height="2" fill="#6d0f2c" opacity=".18"/>
+  <rect x="27.500" y="27" width="9" height="29" fill="url(#gold)"/>
+  <!-- its bow is a heart -->
+  <path d="M32 29C22 22 18.500 17.500 18.500 13a7 7 0 0 1 13.500-2.600A7 7 0 0 1 45.500 13C45.500 17.500 42 22 32 29Z" fill="url(#gold)" stroke="#6d0f2c" stroke-width="1.500"/>
+</svg>
