@@ -110,12 +110,14 @@ export function VideoEditor({ block, onChange, day }: EditorProps<"video">) {
           hidden
           onChange={(e) => choose(e.target.files?.[0])}
         />
-        <button type="button" className="btn btn-small" disabled={busy} onClick={() => inputRef.current?.click()}>
-          {busy
-            ? t("admin.uploading") + " " + percent + " %"
-            : "🎬 " + t(block.path ? "admin.replaceVideo" : "admin.chooseVideo")}
-        </button>
-        {block.path && <DownloadLink kind="video" path={block.path} />}
+        <div className="media-actions">
+          <button type="button" className="btn btn-small" disabled={busy} onClick={() => inputRef.current?.click()}>
+            {busy
+              ? t("admin.uploading") + " " + percent + " %"
+              : "🎬 " + t(block.path ? "admin.replaceVideo" : "admin.chooseVideo")}
+          </button>
+          {block.path && <DownloadLink kind="video" path={block.path} />}
+        </div>
         {busy && <progress className="upload-progress" max={100} value={percent} aria-label={t("admin.uploading")} />}
         {error ? (
           <p className="form-error">{t("admin.videoError." + error, { mb: MAX_VIDEO_MB })}</p>

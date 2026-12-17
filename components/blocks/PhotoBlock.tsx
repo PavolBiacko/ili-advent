@@ -81,15 +81,17 @@ export function PhotoEditor({ block, onChange, day }: EditorProps<"photo">) {
           hidden
           onChange={(e) => upload(e.target.files?.[0])}
         />
-        <button
-          type="button"
-          className="btn btn-small"
-          disabled={busy}
-          onClick={() => inputRef.current?.click()}
-        >
-          {busy ? t("admin.uploading") : block.path ? t("admin.replacePhoto") : "📷 " + t("admin.choosePhoto")}
-        </button>
-        {block.path && <DownloadLink kind="photo" path={block.path} />}
+        <div className="media-actions">
+          <button
+            type="button"
+            className="btn btn-small"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+          >
+            {busy ? t("admin.uploading") : block.path ? t("admin.replacePhoto") : "📷 " + t("admin.choosePhoto")}
+          </button>
+          {block.path && <DownloadLink kind="photo" path={block.path} />}
+        </div>
         {error && <p className="form-error">{error}</p>}
         <TranslatableInput
           multiline={false}

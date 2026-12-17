@@ -519,7 +519,7 @@ a {
   font-size: clamp(2.6rem, 10vw, 5rem);
   /* Taller line so the script's tails (Y, g, k…) don't reach the text below. */
   line-height: 1.45;
-  margin: calc(10px - 0.3em) -0.35em calc(4px - 0.3em);
+  margin: calc(10px - 0.3em) max(-0.35em, -16px) calc(4px - 0.3em);
 }
 
 /* countdown */
@@ -1377,6 +1377,7 @@ a {
 .photo-editor { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
 .photo-editor-thumb { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; border: 3px solid #fff; }
 .video-editor-thumb { width: 220px; max-height: 260px; border-radius: 10px; border: 3px solid #fff; background: #1c0712; }
+.media-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .upload-progress { width: 100%; height: 8px; accent-color: var(--gold); }
 .photo-editor-side { display: grid; gap: 10px; justify-items: start; min-width: 0; }
 .photo-editor-side .tr-input { width: 100%; }
@@ -1435,6 +1436,30 @@ a {
 .save-status { font-size: 0.88rem; color: #f3dbe3; }
 .save-saved { color: #9be7b8; }
 .save-error { color: #ffb3c1; }
+
+/* ---------- admin on phones ---------- */
+@media (max-width: 639px) {
+  .admin-editor { padding: 14px 12px; }
+  .block-card { padding: 12px; }
+
+  .admin-editor-head { flex-direction: column; align-items: stretch; }
+  .admin-editor-tools { display: grid; grid-template-columns: 1fr 1fr; }
+
+  /* The languages share one row; Translate gets its own full row below. */
+  .tr-input { grid-template-columns: minmax(0, 1fr); }
+  .tr-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tr-tab { padding: 8px 4px; }
+  .tr-translate { grid-column: 1 / -1; margin-left: 0; width: 100%; }
+
+  .emoji-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .emoji-btn { width: 100%; height: 40px; padding: 0; }
+
+  .media-actions { width: 100%; }
+  .media-actions > * { flex: 1; justify-content: center; }
+
+  .add-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .add-label { grid-column: 1 / -1; }
+}
 
 /* ---------- confirm popup ---------- */
 .confirm-dialog {
