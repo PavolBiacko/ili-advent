@@ -45,6 +45,7 @@ const en = {
   gift: {
     dayTitle: "Day {n}",
     close: "Close",
+    download: "Download",
     empty: "This gift is still being wrapped… come back a little later ❤️",
     loading: "Unwrapping…",
     error: "The gift didn't load. Please try again.",

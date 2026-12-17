@@ -1112,6 +1112,23 @@ a {
   border-radius: 2px;
   background: #f1e6dc;
 }
+/* Save a photo or video: dark on the white frame, light in admin. */
+.download-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.download-link:hover { background: rgba(255, 255, 255, 0.12); }
+.gift-photo .download-link { display: flex; width: fit-content; margin: 12px auto 0; color: #a3243f; }
+.gift-photo .download-link:hover { background: rgba(193, 18, 31, 0.08); }
 .gift-video { width: min(100%, 460px); }
 .gift-video video { display: block; width: 100%; max-height: 65vh; border-radius: 2px; background: #1c0712; }
 .gift-photo figcaption {

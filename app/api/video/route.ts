@@ -8,16 +8,20 @@ export async function GET(request: Request) {
   const session = await getSession();
   if (!session) return jsonError("Not logged in", 401);
 
-  const p = new URL(request.url).searchParams.get("p") || "";
+  const { searchParams } = new URL(request.url);
+  const p = searchParams.get("p") || "";
+  const download = searchParams.has("download");
   const match = /^videos\/(\d{1,2})\/[\w.-]+$/.exec(p);
   if (!match) return jsonError("Bad video path", 400);
   if (!(await canSeeDay(session, Number(match[1])))) return jsonError("locked", 403);
 
   if (useBlob) {
     // The store itself streams the video, so skipping ahead works.
+    // With "download" it saves the file instead of playing it.
+    const url = (await signedVideoUrl(p)) + (download ? "&download=1" : "");
     return new Response(null, {
       status: 307,
-      headers: { Location: await signedVideoUrl(p), "Cache-Control": "private, no-store" },
+      headers: { Location: url, "Cache-Control": "private, no-store" },
     });
   }
 
@@ -29,6 +33,7 @@ export async function GET(request: Request) {
     "Accept-Ranges": "bytes",
     "Cache-Control": "private, no-store",
   };
+  if (download) headers["Content-Disposition"] = "attachment";
   // Browsers ask for pieces of a video so they can skip ahead.
   const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get("range") || "");
   if (!range) return new Response(file.data, { headers });

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
 import { MAX_VIDEO_MB, pickTranslated, VIDEO_TYPES } from "@/lib/blocks";
 import { useLanguage } from "@/i18n/LanguageContext";
+import DownloadLink from "./DownloadLink";
 import type { EditorProps, ViewProps } from "./index";
 import TranslatableInput from "./TranslatableInput";
 
@@ -17,6 +18,7 @@ export function VideoView({ block }: ViewProps<"video">) {
       <span className="gift-photo-tape" aria-hidden="true" />
       <video src={videoUrl(block.path)} controls playsInline preload="metadata" aria-label={caption || undefined} />
       {caption && <figcaption>{caption}</figcaption>}
+      <DownloadLink kind="video" path={block.path} />
     </figure>
   );
 }
@@ -113,6 +115,7 @@ export function VideoEditor({ block, onChange, day }: EditorProps<"video">) {
             ? t("admin.uploading") + " " + percent + " %"
             : "🎬 " + t(block.path ? "admin.replaceVideo" : "admin.chooseVideo")}
         </button>
+        {block.path && <DownloadLink kind="video" path={block.path} />}
         {busy && <progress className="upload-progress" max={100} value={percent} aria-label={t("admin.uploading")} />}
         {error ? (
           <p className="form-error">{t("admin.videoError." + error, { mb: MAX_VIDEO_MB })}</p>

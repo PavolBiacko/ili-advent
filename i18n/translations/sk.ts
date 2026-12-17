@@ -40,6 +40,7 @@ const sk: Strings = {
   gift: {
     dayTitle: "Deň {n}",
     close: "Zavrieť",
+    download: "Stiahnuť",
     empty: "Tento darček sa ešte balí… pozri sa o chvíľu ❤️",
     loading: "Rozbaľujem…",
     error: "Darček sa nenačítal. Skús to znova.",

@@ -40,6 +40,7 @@ const tr: Strings = {
   gift: {
     dayTitle: "{n}. Gün",
     close: "Kapat",
+    download: "İndir",
     empty: "Bu hediye hâlâ paketleniyor… biraz sonra tekrar bak ❤️",
     loading: "Açılıyor…",
     error: "Hediye yüklenemedi. Lütfen tekrar dene.",

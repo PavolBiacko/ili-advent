@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { pickTranslated } from "@/lib/blocks";
 import { useLanguage } from "@/i18n/LanguageContext";
+import DownloadLink from "./DownloadLink";
 import type { EditorProps, ViewProps } from "./index";
 import TranslatableInput from "./TranslatableInput";
 
@@ -16,6 +17,7 @@ export function PhotoView({ block }: ViewProps<"photo">) {
       {/* eslint-disable-next-line @next/next/no-img-element -- private photo served by our own API */}
       <img src={photoUrl(block.path)} alt={caption || ""} loading="lazy" />
       {caption && <figcaption>{caption}</figcaption>}
+      <DownloadLink kind="photo" path={block.path} />
     </figure>
   );
 }
@@ -87,6 +89,7 @@ export function PhotoEditor({ block, onChange, day }: EditorProps<"photo">) {
         >
           {busy ? t("admin.uploading") : block.path ? t("admin.replacePhoto") : "📷 " + t("admin.choosePhoto")}
         </button>
+        {block.path && <DownloadLink kind="photo" path={block.path} />}
         {error && <p className="form-error">{error}</p>}
         <TranslatableInput
           multiline={false}
