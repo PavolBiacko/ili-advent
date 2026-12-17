@@ -40,6 +40,7 @@ unlock. It does nothing in production.
 | Calendar page | `components/Calendar.tsx`, `GiftTile.tsx`, `Countdown.tsx` |
 | Gift popup | `components/GiftDialog.tsx` |
 | Admin view | `components/AdminPanel.tsx` |
+| Loading placeholders | `components/Skeletons.tsx`, used by the `loading.tsx` files in `app/` |
 | Look and animations | `app/globals.css` |
 | Storage (Vercel Blob or the local folder) | `lib/storage.ts` |
 

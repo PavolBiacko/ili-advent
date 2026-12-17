@@ -934,6 +934,42 @@ a {
   .tile, .tile-open:not(.tile-opening) .gift, .today-halo, .admin-day.today { animation: none; }
 }
 
+/* ---------- loading placeholders ---------- */
+.skeleton {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.07) 35%,
+    rgba(255, 226, 170, 0.2) 50%,
+    rgba(255, 255, 255, 0.07) 65%
+  );
+  background-size: 250% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 125% 0; }
+  to { background-position: -125% 0; }
+}
+.skeleton-tile { aspect-ratio: 1; border-radius: var(--radius); }
+/* As tall as a line of the text it stands in for. */
+.skeleton-line { display: inline-block; height: 0.8em; border-radius: 999px; vertical-align: middle; }
+.skeleton-button { width: 96px; height: 34px; border-radius: 999px; }
+.skeleton-field { height: 150px; margin-top: 12px; }
+.skeleton-menu { width: 150px; height: 36px; border-radius: 999px; }
+.skeleton-hidden { visibility: hidden; }
+.skeleton-day { cursor: default; }
+.skeleton-day:hover { transform: none; }
+@media (max-width: 767px) {
+  .skeleton-menu { width: 40px; height: 40px; }
+}
+@media (max-width: 639px) {
+  .admin-editor-tools .skeleton-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
 /* ---------- toast ---------- */
 .toast {
   position: fixed;

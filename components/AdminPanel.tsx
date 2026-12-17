@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import {
   BLOCK_TYPES,
@@ -18,7 +17,8 @@ import { ShowProblemsContext } from "./blocks/problems";
 import { fillMissingTranslations } from "./blocks/translate";
 import ConfirmDialog, { type ConfirmRequest } from "./ConfirmDialog";
 import GiftDialog from "./GiftDialog";
-import LanguageSwitcher from "./LanguageSwitcher";
+import AdminTopbar from "./AdminTopbar";
+import { AdminEditorSkeleton, DayMetaSkeleton } from "./Skeletons";
 
 const DAYS = Array.from({ length: DAY_COUNT }, (_, i) => i + 1);
 
@@ -351,17 +351,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
 
   return (
     <main className="admin-page">
-      {/* Stays at the top while scrolling, like the save bar at the bottom. */}
-      <header className="topbar topbar-floating">
-        <LanguageSwitcher />
-        <div className="topbar-actions">
-          {/* On small screens only the arrow shows. */}
-          <Link className="btn btn-small btn-ghost back-link" href="/" aria-label={t("admin.backToCalendar")}>
-            <span aria-hidden="true">←</span>
-            <span className="back-link-text">{t("admin.backToCalendar")}</span>
-          </Link>
-        </div>
-      </header>
+      <AdminTopbar />
 
       <h1 className="script-title page-title">{t("admin.title")}</h1>
       <p className="admin-sub">{t("admin.subtitle")}</p>
@@ -397,9 +387,13 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
               }
             >
               <span className="admin-day-num">{day}</span>
-              <span className="admin-day-meta">
-                {byHand ? "⛔" : open ? "🔓" : "🔒"} {count ? t("admin.filled", { n: count }) : t("admin.emptyDay")}
-              </span>
+              {saved || loadError ? (
+                <span className="admin-day-meta">
+                  {byHand ? "⛔" : open ? "🔓" : "🔒"} {count ? t("admin.filled", { n: count }) : t("admin.emptyDay")}
+                </span>
+              ) : (
+                <DayMetaSkeleton />
+              )}
               {opened.includes(day) && (
                 <span className="admin-day-opened" title={t("admin.openedByIli")}>
                   ❤
@@ -409,6 +403,8 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
           );
         })}
       </nav>
+
+      {!draft && !loadError && <AdminEditorSkeleton />}
 
       {draft && (
         <section className="admin-editor">
