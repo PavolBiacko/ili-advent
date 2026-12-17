@@ -2,6 +2,7 @@
 // and in the admin view (Editor). See lib/blocks.ts for how to add one.
 import type { ComponentType } from "react";
 import type { Block, BlockOf, BlockType } from "@/lib/blocks";
+import { CouponEditor, CouponView } from "./CouponBlock";
 import { PhotoEditor, PhotoView } from "./PhotoBlock";
 import { SongEditor, SongView } from "./SongBlock";
 import { TextEditor, TextView } from "./TextBlock";
@@ -29,6 +30,7 @@ export const BLOCK_COMPONENTS: { [T in BlockType]: BlockComponents<T> } = {
   photo: { icon: "📷", View: PhotoView, Editor: PhotoEditor },
   video: { icon: "🎬", View: VideoView, Editor: VideoEditor },
   song: { icon: "🎵", View: SongView, Editor: SongEditor },
+  coupon: { icon: "🎟️", View: CouponView, Editor: CouponEditor },
 };
 
 /** Shows any block in the gift popup. */

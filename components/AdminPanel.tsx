@@ -17,7 +17,7 @@ import { ShowProblemsContext } from "./blocks/problems";
 import { fillMissingTranslations } from "./blocks/translate";
 import ConfirmDialog, { type ConfirmRequest } from "./ConfirmDialog";
 import GiftDialog from "./GiftDialog";
-import AdminTopbar from "./AdminTopbar";
+import BackTopbar from "./BackTopbar";
 import { AdminEditorSkeleton, DayMetaSkeleton } from "./Skeletons";
 
 const DAYS = Array.from({ length: DAY_COUNT }, (_, i) => i + 1);
@@ -351,7 +351,7 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
 
   return (
     <main className="admin-page">
-      <AdminTopbar />
+      <BackTopbar />
 
       <h1 className="script-title page-title">{t("admin.title")}</h1>
       <p className="admin-sub">{t("admin.subtitle")}</p>

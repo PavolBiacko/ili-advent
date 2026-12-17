@@ -13,6 +13,7 @@ import path from "node:path";
 import { del, get, issueSignedToken, presignUrl, put } from "@vercel/blob";
 import { cleanDay, mediaPaths, type DayData } from "./blocks";
 import { DAY_COUNT } from "./config";
+import type { CouponState } from "./coupons";
 
 // Decided by where the app runs, not by whether there is a token: "vercel
 // env pull" copies the token (and VERCEL=1) to your computer, and that must
@@ -205,3 +206,25 @@ export const setDayOpened = (day: number, opened: boolean) => setDayInList(OPENE
 export const getLockedDays = () => getDayList(LOCKED_PATH);
 
 export const setDayLocked = (day: number, locked: boolean) => setDayInList(LOCKED_PATH, day, locked);
+
+// ---------- coupons Ili has collected ----------
+
+const COUPONS_PATH = "state/coupons.json";
+
+export async function getCouponStates(): Promise<CouponState[]> {
+  const file = await readFile(COUPONS_PATH);
+  if (!file) return [];
+  const list: unknown = JSON.parse(new TextDecoder().decode(file.data));
+  return Array.isArray(list) ? (list as CouponState[]) : [];
+}
+
+export async function saveCouponStates(states: CouponState[]): Promise<void> {
+  await writeFile(COUPONS_PATH, JSON.stringify(states), "application/json");
+}
+
+/** Puts a day's unused coupons back in their gift. Used ones stay used. */
+export async function returnCoupons(day: number): Promise<void> {
+  const states = await getCouponStates();
+  const keep = states.filter((s) => s.day !== day || s.redeemedAt);
+  if (keep.length !== states.length) await saveCouponStates(keep);
+}

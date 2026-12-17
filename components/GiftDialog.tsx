@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { filledBlocks, type DayData } from "@/lib/blocks";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { BlockView } from "./blocks";
+import { CouponContext } from "./blocks/couponContext";
 
 const CONFETTI = Array.from({ length: 18 }, (_, i) => i);
 
@@ -17,9 +18,11 @@ interface GiftDialogProps {
   message?: string;
   onClose: () => void;
   onRetry?: () => void;
+  /** Saves a coupon as collected. Left out in the admin preview. */
+  onCollectCoupon?: (id: string) => Promise<void>;
 }
 
-export default function GiftDialog({ day, status, data, message, onClose, onRetry }: GiftDialogProps) {
+export default function GiftDialog({ day, status, data, message, onClose, onRetry, onCollectCoupon }: GiftDialogProps) {
   const { t } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -79,11 +82,15 @@ export default function GiftDialog({ day, status, data, message, onClose, onRetr
             </div>
           )}
           {status === "ready" && blocks.length === 0 && <p className="gift-status">{t("gift.empty")}</p>}
-          {blocks.map((block, i) => (
-            <div className="gift-part" key={block.id} style={{ "--i": i }}>
-              <BlockView block={block} />
-            </div>
-          ))}
+          <CouponContext
+            value={onCollectCoupon ? { collected: data?.collected ?? [], collect: onCollectCoupon } : null}
+          >
+            {blocks.map((block, i) => (
+              <div className="gift-part" key={block.id} style={{ "--i": i }}>
+                <BlockView block={block} />
+              </div>
+            ))}
+          </CouponContext>
         </div>
       </div>
     </dialog>

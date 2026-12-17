@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { DayData } from "@/lib/blocks";
 import { DAY_COUNT } from "@/lib/config";
+import { sendCouponAction } from "@/lib/coupons";
 import { unlockedCount, unlockTime } from "@/lib/time";
 import { useLanguage } from "@/i18n/LanguageContext";
 import Countdown from "./Countdown";
@@ -104,6 +105,15 @@ export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, d
     }
   };
 
+  // One after another: the server keeps all coupons in one list, and two
+  // saves at the same moment could lose one.
+  const lastCollect = useRef<Promise<unknown>>(Promise.resolve());
+  const collectCoupon = async (day: number, id: string) => {
+    const saving = lastCollect.current.then(() => sendCouponAction("collect", day, id));
+    lastCollect.current = saving.catch(() => {});
+    await saving;
+  };
+
   const onTileClick = (day: number) => {
     if (opening) return;
     if (isLocked(day)) {
@@ -136,6 +146,9 @@ export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, d
       <header className="topbar">
         <LanguageSwitcher />
         <TopbarMenu>
+          <Link className="btn btn-small btn-ghost" href="/coupons">
+            🎟️ {t("coupon.nav")}
+          </Link>
           {isAdmin && (
             <Link className="btn btn-small btn-ghost" href="/admin">
               ✎ {t("calendar.admin")}
@@ -191,6 +204,7 @@ export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, d
           message={gift.message}
           onClose={() => setGift(null)}
           onRetry={() => loadGift(gift.day)}
+          onCollectCoupon={(id) => collectCoupon(gift.day, id)}
         />
       )}
 

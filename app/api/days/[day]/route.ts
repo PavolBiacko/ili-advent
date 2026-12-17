@@ -3,7 +3,8 @@
 // When Ili opens a gift, it's remembered on the server as opened.
 import { canSeeDay } from "@/lib/access";
 import { getSession, jsonError } from "@/lib/auth";
-import { getDay, setDayOpened } from "@/lib/storage";
+import { getCouponStates, getDay, setDayOpened } from "@/lib/storage";
+import { filledBlocks } from "@/lib/blocks";
 import { isValidDay } from "@/lib/time";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ day: string }> }) {
@@ -20,7 +21,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ day
     await setDayOpened(day, true).catch((err) => console.error("Could not save opened day", err));
   }
 
-  return Response.json(await getDay(day), {
+  // Coupons she already has are shown as taken, not as a new surprise.
+  const data = await getDay(day);
+  const hasCoupon = session.role === "viewer" && filledBlocks(data).some((b) => b.type === "coupon");
+  const collected = hasCoupon ? (await getCouponStates()).filter((s) => s.day === day).map((s) => s.id) : [];
+
+  return Response.json({ ...data, collected }, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }

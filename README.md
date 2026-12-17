@@ -38,8 +38,9 @@ unlock. It does nothing in production.
 | All on-screen text (3 languages) | `i18n/translations/{tr,en,sk}.ts` |
 | Year, time zone, number of days | `lib/config.ts` |
 | Logins | `lib/users.ts`, with passwords in environment variables |
-| Gift part types (text, photo, video, song) | `lib/blocks.ts` and `components/blocks/` |
+| Gift part types (text, photo, video, song, coupon) | `lib/blocks.ts` and `components/blocks/` |
 | Calendar page | `components/Calendar.tsx`, `GiftTile.tsx`, `Countdown.tsx` |
+| Coupons page and what happens to a collected coupon | `components/CouponsPage.tsx`, `lib/coupons.ts`, `app/api/coupons/` |
 | Gift popup | `components/GiftDialog.tsx` |
 | Admin view | `components/AdminPanel.tsx` |
 | Loading placeholders | `components/Skeletons.tsx`, used by the `loading.tsx` files in `app/` |

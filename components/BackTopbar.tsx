@@ -4,7 +4,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 /** Stays at the top while scrolling, like the save bar at the bottom. */
-export default function AdminTopbar() {
+export default function BackTopbar() {
   const { t } = useLanguage();
   return (
     <header className="topbar topbar-floating">

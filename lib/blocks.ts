@@ -28,7 +28,18 @@ export type PhotoBlock = { id: string; type: "photo"; path: string; caption: Tra
 export type VideoBlock = { id: string; type: "video"; path: string; caption: Translated };
 export type SongBlock = { id: string; type: "song"; track: SongTrack | null };
 
-export type Block = TextBlock | PhotoBlock | VideoBlock | SongBlock;
+export const COUPON_COLORS = ["red", "gold", "green", "plum", "rose"] as const;
+export type CouponColor = (typeof COUPON_COLORS)[number];
+export type CouponBlock = {
+  id: string;
+  type: "coupon";
+  title: Translated;
+  note: Translated;
+  icon: string;
+  color: CouponColor;
+};
+
+export type Block = TextBlock | PhotoBlock | VideoBlock | SongBlock | CouponBlock;
 export type BlockType = Block["type"];
 export type BlockOf<T extends BlockType> = Extract<Block, { type: T }>;
 /** A block's own data, without id and type. */
@@ -36,6 +47,8 @@ type BlockData<T extends BlockType> = Omit<BlockOf<T>, "id" | "type">;
 
 export interface DayData {
   blocks: Block[];
+  /** Only when a gift is opened: ids of its coupons Ili already has. */
+  collected?: string[];
 }
 
 const MAX_TEXT = 5000;
@@ -137,6 +150,20 @@ export const BLOCK_SCHEMAS: { [T in BlockType]: BlockSchema<T> } = {
       };
     },
     isEmpty: (b) => !b.track,
+  },
+  coupon: {
+    create: () => ({ title: emptyTranslated(), note: emptyTranslated(), icon: "🎁", color: "red" }),
+    translated: [
+      { key: "title", required: true },
+      { key: "note", required: false },
+    ],
+    clean: (b) => ({
+      title: cleanTranslated(b.title, 120),
+      note: cleanTranslated(b.note, 300),
+      icon: cleanString(b.icon, 12).trim() || "🎁",
+      color: COUPON_COLORS.find((c) => c === b.color) ?? "red",
+    }),
+    isEmpty: (b) => LANGS.every((l) => !b.title[l]?.trim()),
   },
 };
 

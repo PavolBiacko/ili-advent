@@ -3,7 +3,7 @@
 // classes, so nothing jumps when the content arrives.
 import { DAY_COUNT } from "@/lib/config";
 import { useLanguage } from "@/i18n/LanguageContext";
-import AdminTopbar from "./AdminTopbar";
+import BackTopbar from "./BackTopbar";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 const DAYS = Array.from({ length: DAY_COUNT }, (_, i) => i + 1);
@@ -44,11 +44,29 @@ export function CalendarSkeleton() {
   );
 }
 
+export function CouponsSkeleton() {
+  const { t } = useLanguage();
+  return (
+    <main className="admin-page coupons-page" aria-busy="true" aria-label={t("gift.loading")}>
+      <BackTopbar />
+      <h1 className="script-title page-title">{t("coupon.pageTitle")}</h1>
+      <p className="admin-sub" aria-hidden="true">
+        <span className="skeleton skeleton-line" style={{ width: 240 }} />
+      </p>
+      <div className="coupons-list" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className="skeleton skeleton-coupon" />
+        ))}
+      </div>
+    </main>
+  );
+}
+
 export function AdminSkeleton() {
   const { t } = useLanguage();
   return (
     <main className="admin-page" aria-busy="true" aria-label={t("gift.loading")}>
-      <AdminTopbar />
+      <BackTopbar />
       <h1 className="script-title page-title">{t("admin.title")}</h1>
       <p className="admin-sub">{t("admin.subtitle")}</p>
       <div className="admin-days" aria-hidden="true">
