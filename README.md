@@ -14,7 +14,9 @@ Open http://localhost:3000. The project is TypeScript; `npx tsc --noEmit` checks
 Logins and settings come from `.env.local` (never committed;
 see `.env.example` for the names).
 
-Without `BLOB_READ_WRITE_TOKEN`, texts, photos and videos are saved in the `.data/` folder.
+On your computer, texts, photos and videos are always saved in the `.data/` folder, even if
+`.env.local` has a `BLOB_READ_WRITE_TOKEN`. Only the app deployed on Vercel uses the Blob
+store, so nothing you try locally changes the real gifts or counts towards its limits.
 In dev mode there is a **⏱ DEV** button (bottom left) to travel in time and watch a day
 unlock. It does nothing in production.
 

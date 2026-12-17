@@ -1,11 +1,12 @@
 // Where day contents, photos and videos are kept.
-//  - On Vercel: a PRIVATE Vercel Blob store (needs BLOB_READ_WRITE_TOKEN).
+//  - Deployed on Vercel: a PRIVATE Vercel Blob store (needs
+//    BLOB_READ_WRITE_TOKEN).
 //    Nothing in it is reachable by a plain URL; everything goes through this
 //    app, which checks the login and whether the day has unlocked. Videos are
 //    too big to pass through it, so after that check it hands out a signed
 //    link that expires.
-//  - On your computer without a token: the .data/ folder, so you can try
-//    everything locally.
+//  - On your computer: always the .data/ folder, so trying things out never
+//    touches the real gifts or uses up the Blob store's limits.
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -13,10 +14,16 @@ import { del, get, issueSignedToken, presignUrl, put } from "@vercel/blob";
 import { cleanDay, mediaPaths, type DayData } from "./blocks";
 import { DAY_COUNT } from "./config";
 
-export const useBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+// Decided by where the app runs, not by whether there is a token: "vercel
+// env pull" copies the token (and VERCEL=1) to your computer, and that must
+// not connect it to the real data. "next dev" is never a deployment.
+export const useBlob =
+  Boolean(process.env.VERCEL) &&
+  process.env.NODE_ENV === "production" &&
+  process.env.VERCEL_ENV !== "development";
 const LOCAL_DIR = path.join(process.cwd(), ".data");
 
-if (!useBlob && process.env.VERCEL) {
+if (useBlob && !process.env.BLOB_READ_WRITE_TOKEN) {
   console.error(
     "BLOB_READ_WRITE_TOKEN is not set. Connect a private Blob store to this project in Vercel."
   );
