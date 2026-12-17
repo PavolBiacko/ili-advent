@@ -444,7 +444,12 @@ export default function AdminPanel({ serverNow }: { serverNow: number }) {
           {draft.blocks.length === 0 && <p className="hint admin-empty">{t("admin.noBlocks")}</p>}
 
           <ShowProblemsContext value={showProblems}>
-            <div className={"block-list" + (dragId ? " is-dragging" : "")} ref={listRef}>
+            {/* No edits while saving: what is being saved would replace them. */}
+            <div
+              className={"block-list" + (dragId ? " is-dragging" : "")}
+              ref={listRef}
+              inert={saveState === "translating" || saveState === "saving"}
+            >
               {draft.blocks.map((block, index) => {
                 const { icon } = BLOCK_COMPONENTS[block.type];
                 return (

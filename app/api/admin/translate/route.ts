@@ -1,4 +1,5 @@
-// Translates one text into the other two languages with DeepL.
+// Translates one text into the other languages with DeepL. `to` can name
+// just some of them, so nothing is translated that isn't needed.
 import { getSession, jsonError } from "@/lib/auth";
 import { LANGS, type Lang } from "@/lib/blocks";
 
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
     ? "https://api-free.deepl.com/v2/translate"
     : "https://api.deepl.com/v2/translate";
 
-  const targets = LANGS.filter((l) => l !== from);
+  const targets = LANGS.filter((l) => l !== from && (!Array.isArray(body.to) || body.to.includes(l)));
   try {
     const results = await Promise.all(
       targets.map(async (to) => {

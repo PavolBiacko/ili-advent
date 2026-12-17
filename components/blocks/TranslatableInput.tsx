@@ -1,13 +1,14 @@
 "use client";
 // Admin field for text in three languages, with a DeepL "Translate" button
-// that fills the other two languages from the one you're looking at.
+// that fills the empty languages from the one you're looking at. Languages
+// that already have text are never overwritten.
 // After a save attempt it marks a missing required text or missing languages.
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { fieldProblem, LANGS, missingLangs, type Lang, type Translated } from "@/lib/blocks";
 import { TRANSLATIONS } from "@/i18n/languages";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { ShowProblemsContext } from "./problems";
-import { translateText } from "./translate";
+import { fillEmpty, translateText } from "./translate";
 
 /** Quick emoji buttons above the big text field. */
 const EMOJIS = ["❤️", "💕", "😘", "🥰", "😍", "🎄", "🎁", "⭐", "❄️", "☃️", "🔥", "🥹"];
@@ -40,12 +41,21 @@ export default function TranslatableInput({
   const problem = useContext(ShowProblemsContext) ? fieldProblem(value, required) : null;
   const missing = problem ? missingLangs(value) : [];
 
+  // Languages the button would fill.
+  const empty = missingLangs(value).filter((l) => l !== active);
+  // The text may be edited while the translation is on its way, so the
+  // result goes into whatever is still empty by then.
+  const latest = useRef({ value, onChange });
+  useEffect(() => {
+    latest.current = { value, onChange };
+  });
+
   const translate = async () => {
     setBusy(true);
     setError("");
     try {
-      const translated = await translateText(active, current);
-      onChange({ ...value, ...translated, [active]: current });
+      const translated = await translateText(active, current, empty);
+      latest.current.onChange(fillEmpty(latest.current.value, translated));
     } catch {
       setError(t("admin.translateError"));
     } finally {
@@ -94,7 +104,8 @@ export default function TranslatableInput({
           type="button"
           className="btn btn-small btn-ghost tr-translate"
           onClick={translate}
-          disabled={busy || !current.trim()}
+          disabled={busy || !current.trim() || empty.length === 0}
+          title={empty.length === 0 ? t("admin.allTranslated") : undefined}
         >
           {busy ? t("admin.translating") : "✨ " + t("admin.translateFrom", { lang: TRANSLATIONS[active].label })}
         </button>
