@@ -1,5 +1,5 @@
 "use client";
-// A small themed "are you sure?" popup, used by the admin panel.
+// A small themed "are you sure?" popup.
 import { useEffect, useRef } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
 

@@ -7,6 +7,7 @@ import { DAY_COUNT } from "@/lib/config";
 import { sendCouponAction } from "@/lib/coupons";
 import { unlockedCount, unlockTime } from "@/lib/time";
 import { useLanguage } from "@/i18n/LanguageContext";
+import ConfirmDialog from "./ConfirmDialog";
 import Countdown from "./Countdown";
 import DevTimePanel from "./DevTimePanel";
 import GiftDialog, { type GiftStatus } from "./GiftDialog";
@@ -135,7 +136,9 @@ export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, d
     }, OPEN_ANIMATION_MS);
   };
 
+  const [askLogout, setAskLogout] = useState(false);
   const logout = async () => {
+    setAskLogout(false);
     await fetch("/api/logout", { method: "POST" });
     router.replace("/login");
     router.refresh();
@@ -154,7 +157,7 @@ export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, d
               ✎ {t("calendar.admin")}
             </Link>
           )}
-          <button type="button" className="btn btn-small btn-ghost" onClick={logout}>
+          <button type="button" className="btn btn-small btn-ghost" onClick={() => setAskLogout(true)}>
             {t("calendar.logout")}
           </button>
         </TopbarMenu>
@@ -205,6 +208,16 @@ export default function Calendar({ serverNow, openedDays, lockedDays, isAdmin, d
           onClose={() => setGift(null)}
           onRetry={() => loadGift(gift.day)}
           onCollectCoupon={(id) => collectCoupon(gift.day, id)}
+        />
+      )}
+
+      {askLogout && (
+        <ConfirmDialog
+          title={t("calendar.logoutTitle")}
+          message={t("calendar.logoutConfirm")}
+          confirmLabel={t("calendar.logout")}
+          onConfirm={logout}
+          onCancel={() => setAskLogout(false)}
         />
       )}
 

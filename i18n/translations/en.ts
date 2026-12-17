@@ -31,6 +31,8 @@ const en = {
     allOpenTitle: "Merry Christmas, my love",
     allOpenSub: "Every gift is open now. I love you ❤️",
     logout: "Log out",
+    logoutTitle: "Log out?",
+    logoutConfirm: "You will need to log in again next time.",
     menu: "Menu",
     admin: "Admin",
     gridLabel: "Advent calendar days",
