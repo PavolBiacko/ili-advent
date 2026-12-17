@@ -1,8 +1,8 @@
 // Serves a photo from private storage, only once its day has unlocked and
 // isn't locked by hand (the admin can always see them).
-import { getServerNow, getSession, jsonError } from "@/lib/auth";
-import { getLockedDays, readPhoto } from "@/lib/storage";
-import { isUnlocked } from "@/lib/time";
+import { canSeeDay } from "@/lib/access";
+import { getSession, jsonError } from "@/lib/auth";
+import { readPhoto } from "@/lib/storage";
 
 export async function GET(request: Request) {
   const session = await getSession();
@@ -13,12 +13,7 @@ export async function GET(request: Request) {
   if (!match) return jsonError("Bad photo path", 400);
 
   const day = Number(match[1]);
-  if (
-    session.role !== "admin" &&
-    (!isUnlocked(day, await getServerNow()) || (await getLockedDays()).includes(day))
-  ) {
-    return jsonError("locked", 403);
-  }
+  if (!(await canSeeDay(session, day))) return jsonError("locked", 403);
 
   const file = await readPhoto(p);
   if (!file) return jsonError("Not found", 404);

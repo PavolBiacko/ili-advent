@@ -1,17 +1,19 @@
-// Where day contents and photos are kept.
+// Where day contents, photos and videos are kept.
 //  - On Vercel: a PRIVATE Vercel Blob store (needs BLOB_READ_WRITE_TOKEN).
-//    Nothing in it is reachable by URL; everything goes through this app,
-//    which checks the login and whether the day has unlocked.
+//    Nothing in it is reachable by a plain URL; everything goes through this
+//    app, which checks the login and whether the day has unlocked. Videos are
+//    too big to pass through it, so after that check it hands out a signed
+//    link that expires.
 //  - On your computer without a token: the .data/ folder, so you can try
 //    everything locally.
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { del, get, put } from "@vercel/blob";
-import { cleanDay, photoPaths, type DayData } from "./blocks";
+import { del, get, issueSignedToken, presignUrl, put } from "@vercel/blob";
+import { cleanDay, mediaPaths, type DayData } from "./blocks";
 import { DAY_COUNT } from "./config";
 
-const useBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+export const useBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const LOCAL_DIR = path.join(process.cwd(), ".data");
 
 if (!useBlob && process.env.VERCEL) {
@@ -77,6 +79,9 @@ function guessType(p: string): string {
   if (p.endsWith(".json")) return "application/json";
   if (p.endsWith(".png")) return "image/png";
   if (p.endsWith(".webp")) return "image/webp";
+  if (p.endsWith(".mp4")) return "video/mp4";
+  if (p.endsWith(".mov")) return "video/quicktime";
+  if (p.endsWith(".webm")) return "video/webm";
   return "image/jpeg";
 }
 
@@ -99,14 +104,14 @@ export async function getAllDays(): Promise<Record<number, DayData>> {
   return Object.fromEntries(days.map((d, i) => [i + 1, d]));
 }
 
-/** Saves a day and deletes photos that the day no longer uses. */
+/** Saves a day and deletes photos and videos that the day no longer uses. */
 export async function saveDay(day: number, raw: unknown): Promise<DayData> {
   const cleaned = cleanDay(raw, day);
   const previous = await getDay(day);
   await writeFile(dayPath(day), JSON.stringify(cleaned), "application/json");
-  const keep = new Set(photoPaths(cleaned));
-  const unused = photoPaths(previous).filter((p) => !keep.has(p));
-  await deleteFiles(unused).catch((err) => console.error("Photo cleanup failed", err));
+  const keep = new Set(mediaPaths(cleaned));
+  const unused = mediaPaths(previous).filter((p) => !keep.has(p));
+  await deleteFiles(unused).catch((err) => console.error("File cleanup failed", err));
   return cleaned;
 }
 
@@ -129,6 +134,29 @@ export async function readPhoto(pathname: string): Promise<StoredFile | null> {
 
 export function isPhotoType(type: string): boolean {
   return Boolean(PHOTO_TYPES[type]);
+}
+
+// ---------- videos ----------
+// On Vercel the browser uploads videos straight to the Blob store (see
+// app/api/admin/video), because requests to the app stop at 4.5 MB.
+
+const VIDEO_LINK_MS = 2 * 60 * 60 * 1000;
+
+/** A signed link to a private video. It stops working after two hours. */
+export async function signedVideoUrl(pathname: string): Promise<string> {
+  const validUntil = Date.now() + VIDEO_LINK_MS;
+  const token = await issueSignedToken({ pathname, operations: ["get"], validUntil });
+  const { presignedUrl } = await presignUrl(token, { operation: "get", pathname, access: "private", validUntil });
+  return presignedUrl;
+}
+
+/** Only for running on your own computer, where videos are in .data/. */
+export async function saveLocalVideo(pathname: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
+  await writeFile(pathname, bytes, guessType(pathname));
+}
+
+export async function readLocalVideo(pathname: string): Promise<StoredFile | null> {
+  return readFile(pathname);
 }
 
 // ---------- which gifts Ili has opened ----------

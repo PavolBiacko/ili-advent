@@ -57,6 +57,7 @@ const tr: Strings = {
   blocks: {
     text: "Metin",
     photo: "Fotoğraf",
+    video: "Video",
     song: "Şarkı",
   },
 
@@ -117,6 +118,15 @@ const tr: Strings = {
     uploading: "Yükleniyor…",
     uploadError: "Yükleme başarısız. Başka bir fotoğraf dene.",
     captionPlaceholder: "Açıklama (isteğe bağlı)",
+    chooseVideo: "Video seç",
+    replaceVideo: "Videoyu değiştir",
+    videoHint: "MP4, MOV veya WebM, en fazla {mb} MB.",
+    videoError: {
+      type: "MP4, MOV veya WebM bir video kullan.",
+      size: "Video çok büyük. Sınır {mb} MB.",
+      upload: "Yükleme başarısız. Tekrar dene.",
+      play: "Bu tarayıcı videoyu oynatamıyor. MP4 (H.264) her yerde çalışır.",
+    },
     searchPlaceholder: "Şarkı veya sanatçı ara…",
     search: "Ara",
     searching: "Aranıyor…",

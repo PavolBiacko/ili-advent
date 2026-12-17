@@ -57,6 +57,7 @@ const sk: Strings = {
   blocks: {
     text: "Text",
     photo: "Fotka",
+    video: "Video",
     song: "Pesnička",
   },
 
@@ -117,6 +118,15 @@ const sk: Strings = {
     uploading: "Nahrávam…",
     uploadError: "Nahrávanie zlyhalo. Skús inú fotku.",
     captionPlaceholder: "Popis (nepovinné)",
+    chooseVideo: "Vybrať video",
+    replaceVideo: "Vymeniť video",
+    videoHint: "MP4, MOV alebo WebM, najviac {mb} MB.",
+    videoError: {
+      type: "Použi video vo formáte MP4, MOV alebo WebM.",
+      size: "Video je príliš veľké. Limit je {mb} MB.",
+      upload: "Nahrávanie zlyhalo. Skús znova.",
+      play: "Tento prehliadač video neprehrá. MP4 (H.264) funguje všade.",
+    },
     searchPlaceholder: "Hľadaj pesničku alebo interpreta…",
     search: "Hľadať",
     searching: "Hľadám…",

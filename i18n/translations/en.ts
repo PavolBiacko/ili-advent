@@ -62,6 +62,7 @@ const en = {
   blocks: {
     text: "Text",
     photo: "Photo",
+    video: "Video",
     song: "Song",
   },
 
@@ -124,6 +125,15 @@ const en = {
     uploading: "Uploading…",
     uploadError: "Upload failed. Try another photo.",
     captionPlaceholder: "Caption (optional)",
+    chooseVideo: "Choose video",
+    replaceVideo: "Replace video",
+    videoHint: "MP4, MOV or WebM, up to {mb} MB.",
+    videoError: {
+      type: "Use an MP4, MOV or WebM video.",
+      size: "The video is too big. The limit is {mb} MB.",
+      upload: "Upload failed. Try again.",
+      play: "This browser can't play the video. An MP4 (H.264) works everywhere.",
+    },
     // song block
     searchPlaceholder: "Search a song or artist…",
     search: "Search",

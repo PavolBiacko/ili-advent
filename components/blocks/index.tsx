@@ -5,6 +5,7 @@ import type { Block, BlockOf, BlockType } from "@/lib/blocks";
 import { PhotoEditor, PhotoView } from "./PhotoBlock";
 import { SongEditor, SongView } from "./SongBlock";
 import { TextEditor, TextView } from "./TextBlock";
+import { VideoEditor, VideoView } from "./VideoBlock";
 
 export interface ViewProps<T extends BlockType> {
   block: BlockOf<T>;
@@ -26,6 +27,7 @@ interface BlockComponents<T extends BlockType> {
 export const BLOCK_COMPONENTS: { [T in BlockType]: BlockComponents<T> } = {
   text: { icon: "💌", View: TextView, Editor: TextEditor },
   photo: { icon: "📷", View: PhotoView, Editor: PhotoEditor },
+  video: { icon: "🎬", View: VideoView, Editor: VideoEditor },
   song: { icon: "🎵", View: SongView, Editor: SongEditor },
 };
 

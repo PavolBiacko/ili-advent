@@ -25,9 +25,10 @@ export interface SongTrack {
 
 export type TextBlock = { id: string; type: "text"; text: Translated };
 export type PhotoBlock = { id: string; type: "photo"; path: string; caption: Translated };
+export type VideoBlock = { id: string; type: "video"; path: string; caption: Translated };
 export type SongBlock = { id: string; type: "song"; track: SongTrack | null };
 
-export type Block = TextBlock | PhotoBlock | SongBlock;
+export type Block = TextBlock | PhotoBlock | VideoBlock | SongBlock;
 export type BlockType = Block["type"];
 export type BlockOf<T extends BlockType> = Extract<Block, { type: T }>;
 /** A block's own data, without id and type. */
@@ -60,11 +61,16 @@ export function pickTranslated(value: Translated | undefined, lang: Lang): strin
   return "";
 }
 
-// Photos live under photos/<day>/... so the server can tell which day a
-// photo belongs to and refuse it while that day is still locked.
-export function isPhotoPathForDay(path: unknown, day: number): path is string {
-  return typeof path === "string" && new RegExp("^photos/" + day + "/[\\w.-]+$").test(path);
+// Photos live under photos/<day>/... and videos under videos/<day>/... so
+// the server can tell which day a file belongs to and refuse it while that
+// day is still locked.
+export function isMediaPathForDay(folder: "photos" | "videos", path: unknown, day: number): path is string {
+  return typeof path === "string" && new RegExp("^" + folder + "/" + day + "/[\\w.-]+$").test(path);
 }
+
+/** Video types that can be uploaded, with their file endings. */
+export const VIDEO_TYPES: Record<string, string> = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
+export const MAX_VIDEO_MB = 200;
 
 // Incoming data is untrusted, so `clean` takes a loose record.
 type Raw = Record<string, unknown>;
@@ -97,7 +103,16 @@ export const BLOCK_SCHEMAS: { [T in BlockType]: BlockSchema<T> } = {
     create: () => ({ path: "", caption: emptyTranslated() }),
     translated: [{ key: "caption", required: false }],
     clean: (b, day) => ({
-      path: isPhotoPathForDay(b.path, day) ? b.path : "",
+      path: isMediaPathForDay("photos", b.path, day) ? b.path : "",
+      caption: cleanTranslated(b.caption, 500),
+    }),
+    isEmpty: (b) => !b.path,
+  },
+  video: {
+    create: () => ({ path: "", caption: emptyTranslated() }),
+    translated: [{ key: "caption", required: false }],
+    clean: (b, day) => ({
+      path: isMediaPathForDay("videos", b.path, day) ? b.path : "",
       caption: cleanTranslated(b.caption, 500),
     }),
     isEmpty: (b) => !b.path,
@@ -167,10 +182,10 @@ export function filledBlocks(dayData: DayData | undefined | null): Block[] {
   return (dayData?.blocks ?? []).filter((b) => isBlockType(b.type) && !isBlockEmpty(b));
 }
 
-/** Every photo path a day refers to. */
-export function photoPaths(dayData: DayData | undefined | null): string[] {
+/** Every photo and video file a day refers to. */
+export function mediaPaths(dayData: DayData | undefined | null): string[] {
   return (dayData?.blocks ?? [])
-    .filter((b): b is PhotoBlock => b.type === "photo" && Boolean(b.path))
+    .filter((b): b is PhotoBlock | VideoBlock => (b.type === "photo" || b.type === "video") && Boolean(b.path))
     .map((b) => b.path);
 }
 

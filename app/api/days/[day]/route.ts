@@ -1,9 +1,10 @@
 // Returns one day's gift. Locked days (not yet due, or locked by hand)
 // are refused unless you are the admin.
 // When Ili opens a gift, it's remembered on the server as opened.
-import { getServerNow, getSession, jsonError } from "@/lib/auth";
-import { getDay, getLockedDays, setDayOpened } from "@/lib/storage";
-import { isUnlocked, isValidDay } from "@/lib/time";
+import { canSeeDay } from "@/lib/access";
+import { getSession, jsonError } from "@/lib/auth";
+import { getDay, setDayOpened } from "@/lib/storage";
+import { isValidDay } from "@/lib/time";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ day: string }> }) {
   const session = await getSession();
@@ -12,10 +13,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ day
   const day = Number((await params).day);
   if (!isValidDay(day)) return jsonError("Unknown day", 404);
 
-  const now = await getServerNow();
-  if (session.role !== "admin" && (!isUnlocked(day, now) || (await getLockedDays()).includes(day))) {
-    return jsonError("locked", 403);
-  }
+  if (!(await canSeeDay(session, day))) return jsonError("locked", 403);
 
   // Only Ili's own opening counts; the admin looking at a gift doesn't.
   if (session.role === "viewer") {

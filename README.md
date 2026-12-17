@@ -14,7 +14,7 @@ Open http://localhost:3000. The project is TypeScript; `npx tsc --noEmit` checks
 Logins and settings come from `.env.local` (never committed;
 see `.env.example` for the names).
 
-Without `BLOB_READ_WRITE_TOKEN`, texts and photos are saved in the `.data/` folder.
+Without `BLOB_READ_WRITE_TOKEN`, texts, photos and videos are saved in the `.data/` folder.
 In dev mode there is a **⏱ DEV** button (bottom left) to travel in time and watch a day
 unlock. It does nothing in production.
 
@@ -36,7 +36,7 @@ unlock. It does nothing in production.
 | All on-screen text (3 languages) | `i18n/translations/{tr,en,sk}.ts` |
 | Year, time zone, number of days | `lib/config.ts` |
 | Logins | `lib/users.ts`, with passwords in environment variables |
-| Gift part types (text, photo, song) | `lib/blocks.ts` and `components/blocks/` |
+| Gift part types (text, photo, video, song) | `lib/blocks.ts` and `components/blocks/` |
 | Calendar page | `components/Calendar.tsx`, `GiftTile.tsx`, `Countdown.tsx` |
 | Gift popup | `components/GiftDialog.tsx` |
 | Admin view | `components/AdminPanel.tsx` |
@@ -57,7 +57,11 @@ and `npx tsc --noEmit` points at anything you missed.
 
 ## Security notes
 
-- She can't open locked days early: the server refuses a locked day's text and photos,
+- She can't open locked days early: the server refuses a locked day's text, photos and videos,
   whatever the browser does.
-- Photos are in a private Blob store and are only served through this app after login.
+- Photos and videos are in a private Blob store. Photos are only served through this app
+  after login. Videos are too big for that, so after the same check the app hands out a
+  signed link that expires after two hours.
+- Videos can be up to 200 MB each (`MAX_VIDEO_MB` in `lib/blocks.ts`). They count towards
+  the Blob store's storage and traffic limits on your Vercel plan.
 - Unlock times use the server's clock, so a phone with the wrong time changes nothing.
